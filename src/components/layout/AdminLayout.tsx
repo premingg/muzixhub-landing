@@ -1,4 +1,5 @@
 import { ReactNode, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, Upload, Music, ChevronLeft, Disc3, Users, FolderUp, Layers, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <aside className="hidden md:flex w-52 lg:w-[240px] shrink-0 flex-col bg-sidebar border-r border-sidebar-border h-full">
         <div className="p-6">
           <h1 className="text-xl font-display font-bold tracking-tight">
-            <span className="text-primary">MuzixHub</span>
+            <BrandLogo />
           </h1>
           <p className="text-xs text-muted-foreground mt-1">Admin Panel</p>
         </div>
@@ -69,7 +70,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </SheetTrigger>
             <SheetContent side="left" className="w-[min(88vw,320px)] flex flex-col gap-0 bg-sidebar p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
               <div className="p-5">
-                <SheetTitle>MuzixHub Admin</SheetTitle>
+                <SheetTitle><BrandLogo /> <span className="sr-only">Admin</span></SheetTitle>
                 <SheetDescription>Uploads and catalogue management</SheetDescription>
               </div>
               <AdminMenu onSelect={() => setOpen(false)} />
