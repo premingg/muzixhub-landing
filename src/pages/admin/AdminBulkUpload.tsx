@@ -218,7 +218,7 @@ export default function AdminBulkUpload() {
     <div className="p-4 md:p-6 max-w-6xl">
       <h1 className="text-2xl font-display font-bold text-foreground mb-2">Bulk Upload Songs</h1>
       <p className="text-sm text-muted-foreground mb-6">
-        Drag & drop multiple MP3 files. Metadata is auto-extracted. Edit any field before uploading.
+        Choose MP3s to import their details. Review each track before uploading.
       </p>
 
       <div
@@ -230,10 +230,10 @@ export default function AdminBulkUpload() {
         onDragLeave={() => dropRef.current?.classList.remove("border-primary")}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
-        className="rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors p-10 text-center cursor-pointer mb-6"
+        className="rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors p-5 sm:p-10 text-center cursor-pointer mb-6"
       >
         <Upload className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-        <p className="text-sm text-foreground font-medium">Drop MP3 files here, or click to select</p>
+        <p className="text-sm text-foreground font-medium">Choose files or drop MP3s here</p>
         <p className="text-xs text-muted-foreground mt-1">Multiple files supported</p>
         <input
           ref={inputRef}
@@ -284,6 +284,7 @@ export default function AdminBulkUpload() {
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-border align-top max-lg:block max-lg:py-3 max-lg:relative max-lg:[&>td]:block max-lg:[&>td]:min-w-0 max-lg:[&>td:last-child]:absolute max-lg:[&>td:last-child]:top-0 max-lg:[&>td:last-child]:right-0">
                     <td className="px-3 py-2">
+                      <span className="lg:sr-only text-xs capitalize text-muted-foreground">{r.status === "error" ? r.error : r.status}</span>
                       {r.status === "pending" && <Clock className="h-4 w-4 text-muted-foreground" />}
                       {r.status === "uploading" && <Loader2 className="h-4 w-4 text-primary animate-spin" />}
                       {r.status === "success" && <CheckCircle2 className="h-4 w-4 text-green-500" />}
@@ -334,9 +335,9 @@ export default function AdminBulkUpload() {
                     </td>
                     <td className="px-3 py-2">
                       <button
-                        onClick={() => removeRow(r.id)}
+                        aria-label={"Remove " + r.file.name} onClick={() => removeRow(r.id)}
                         disabled={isUploading}
-                        className="p-1 text-muted-foreground hover:text-destructive transition-colors disabled:opacity-30"
+                        className="grid size-11 place-items-center text-muted-foreground hover:text-destructive transition-colors disabled:opacity-30"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -347,7 +348,7 @@ export default function AdminBulkUpload() {
             </table>
           </div>
 
-          <div className="flex items-center justify-between mt-5">
+          <div className="flex flex-wrap gap-3 items-center justify-between mt-5">
             <p className="text-sm text-muted-foreground">
               {rows.length} song{rows.length === 1 ? "" : "s"} ready
               {rows.filter((r) => r.status === "success").length > 0 &&
