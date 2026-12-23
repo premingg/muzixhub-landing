@@ -103,14 +103,14 @@ export function useFollowedArtists() {
         return;
       }
 
-      const artistIds = follows.map((f: any) => f.artist_id);
+      const artistIds = follows.map((f) => f.artist_id);
       const { data: artistsData } = await supabase
         .from("artists")
         .select("id, name, image_url")
         .in("id", artistIds);
 
-      const result = (artistsData || []).map((a: any) => ({
-        id: follows.find((f: any) => f.artist_id === a.id)?.id || a.id,
+      const result = (artistsData || []).map((a) => ({
+        id: follows.find((f) => f.artist_id === a.id)?.id || a.id,
         artist_id: a.id,
         artist_name: a.name,
         artist_image: a.image_url,
