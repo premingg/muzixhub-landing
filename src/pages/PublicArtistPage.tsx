@@ -154,12 +154,12 @@ export default function PublicArtistPage() {
     <PageTransition>
       <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-6 md:space-y-8">
         {/* Header */}
-        <motion.div className="flex flex-col items-center md:flex-row md:items-center gap-4 md:gap-6" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+        <motion.div className="release-header flex flex-col items-center md:flex-row md:items-center gap-4 md:gap-6" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
           {/* Avatar */}
           <div className="relative">
-            <div className="h-28 w-28 md:h-40 md:w-40 rounded-full bg-secondary overflow-hidden shadow-2xl ring-2 ring-primary/30 flex-shrink-0">
+            <div className="h-28 w-28 md:h-40 md:w-40 rounded-full bg-secondary overflow-hidden shadow-2xl ring-2 ring-primary ring-offset-4 ring-offset-card flex-shrink-0">
               {artistImage ? (
-                <img src={artistImage} alt={decodedName} className="h-full w-full object-cover" />
+                <CoverImg src={artistImage} alt={decodedName} className="h-full w-full object-cover" />
               ) : (
                 <div className="h-full w-full gradient-primary opacity-40 flex items-center justify-center">
                   <Music2 className="h-10 w-10 md:h-12 md:w-12 text-primary-foreground/50" />
