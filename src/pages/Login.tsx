@@ -82,11 +82,11 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="email"
+                id="email" autoComplete="email" type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -97,12 +97,13 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type={showPassword ? "text" : "password"}
                 required
+                id="password" autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -110,6 +111,7 @@ export default function Login() {
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground active:text-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
