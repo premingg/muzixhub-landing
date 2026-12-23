@@ -258,7 +258,7 @@ export default function AdminAlbums() {
 
   return (
     <div className="p-4 md:p-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center flex-wrap gap-3 justify-between mb-6">
         <h1 className="text-2xl font-display font-bold text-foreground">Manage Albums</h1>
         <button
           onClick={() => setShowCreate(true)}
@@ -325,7 +325,7 @@ export default function AdminAlbums() {
                       <X className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="flex gap-4">
+                  <div className="flex max-sm:flex-col gap-4">
                     <button
                       type="button"
                       onClick={() => editCoverRef.current?.click()}
@@ -341,7 +341,7 @@ export default function AdminAlbums() {
                       const f = e.target.files?.[0];
                       if (f) { setEditCoverFile(f); setEditCoverPreview(URL.createObjectURL(f)); }
                     }} />
-                    <div className="flex-1 space-y-2">
+                    <div className="flex-1 min-w-0 space-y-2">
                       <input
                         value={editForm.name}
                         onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
@@ -400,8 +400,8 @@ export default function AdminAlbums() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-display font-bold text-foreground">{selectedAlbum.name}</h3>
-                    <p className="text-sm text-muted-foreground">{selectedAlbum.artist}</p>
+                    <h3 className="text-lg font-display font-bold text-foreground break-words">{selectedAlbum.name}</h3>
+                    <p className="text-sm text-muted-foreground break-words">{selectedAlbum.artist}</p>
                   </div>
                   <button
                     onClick={startEditAlbum}
@@ -473,7 +473,7 @@ export default function AdminAlbums() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-card border border-border rounded-xl p-5 w-full max-w-md space-y-4"
+              className="bg-card border border-border rounded-xl p-5 w-full max-w-md max-h-[90dvh] overflow-y-auto space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-display font-semibold text-foreground">Create Album</h3>
@@ -482,7 +482,7 @@ export default function AdminAlbums() {
                 </button>
               </div>
 
-              <div className="flex gap-4">
+              <div className="flex max-sm:flex-col gap-4">
                 <button
                   type="button"
                   onClick={() => coverRef.current?.click()}
@@ -566,7 +566,7 @@ export default function AdminAlbums() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-card border border-border rounded-xl p-5 w-full max-w-md max-h-[70vh] flex flex-col"
+              className="bg-card border border-border rounded-xl p-5 w-full max-w-md max-h-[80dvh] flex flex-col"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-display font-semibold text-foreground">Add Songs to Album</h3>
