@@ -126,7 +126,7 @@ export default function AdminArtists() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <h1 className="text-2xl font-display font-bold text-foreground">Manage Artists</h1>
         <button
           onClick={openCreate}
@@ -151,7 +151,7 @@ export default function AdminArtists() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-card border border-border rounded-xl p-5 w-full max-w-md space-y-4"
+              className="bg-card border border-border rounded-xl p-5 w-full max-w-md max-h-[88dvh] overflow-y-auto space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-display font-semibold text-foreground">
@@ -215,7 +215,7 @@ export default function AdminArtists() {
 
       {/* Artist list */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl p-3 animate-pulse">
               <div className="aspect-square rounded-full bg-secondary mb-3 mx-auto w-3/4" />
@@ -226,11 +226,11 @@ export default function AdminArtists() {
       ) : artists.length === 0 ? (
         <p className="text-muted-foreground text-center py-12">No artists yet. Add your first artist!</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4">
           {artists.map((artist) => (
             <div
               key={artist.id}
-              className="group relative bg-card hover:bg-secondary/80 rounded-xl p-4 transition-colors text-center"
+              className="group relative bg-card hover:bg-secondary/80 rounded-xl p-2 sm:p-4 transition-colors text-center"
             >
               <div className="aspect-square rounded-full bg-secondary overflow-hidden mb-3 mx-auto w-3/4">
                 {artist.image_url ? (
