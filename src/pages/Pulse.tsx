@@ -59,7 +59,6 @@ export default function Pulse() {
 
   const broadcastChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const dbChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
-  const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const positionSyncRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inPulseRef = useRef(false);
   const pulseQueueRef = useRef<Song[]>([]);
@@ -113,7 +112,6 @@ export default function Pulse() {
       supabase.removeChannel(dbChannelRef.current);
       dbChannelRef.current = null;
     }
-    if (heartbeatRef.current) clearInterval(heartbeatRef.current);
     if (positionSyncRef.current) clearInterval(positionSyncRef.current);
     setActiveSession(null);
     setActiveSong(null);
@@ -204,7 +202,7 @@ export default function Pulse() {
       .subscribe();
 
     dbChannelRef.current = dc;
-  }, [cleanupAndLeave, user?.id]);
+  }, [cleanupAndLeave, user?.id, playSongAndSeek]);
 
   // Create session
   const handleCreate = async () => {
@@ -393,9 +391,12 @@ export default function Pulse() {
     }
   };
 
+  const sessionId = activeSession?.id;
+  const memberCount = activeSession?.member_count;
+
   // Position sync + heartbeat broadcast (creator only)
   useEffect(() => {
-    if (!activeSession || !isCreator) return;
+    if (!sessionId || !isCreator) return;
 
     positionSyncRef.current = setInterval(async () => {
       const player = usePlayerStore.getState();
@@ -405,11 +406,11 @@ export default function Pulse() {
         await pulseTable().update({
           current_position: pos,
           position_updated_at: new Date().toISOString(),
-        }).eq("id", activeSession.id);
+        }).eq("id", sessionId);
         // Broadcast heartbeat with position for drift correction
         sendBroadcast({
           type: 'heartbeat',
-          member_count: activeSession.member_count,
+          member_count: memberCount,
           position: pos,
           is_playing: true,
         });
@@ -419,11 +420,11 @@ export default function Pulse() {
     return () => {
       if (positionSyncRef.current) clearInterval(positionSyncRef.current);
     };
-  }, [activeSession?.id, isCreator, sendBroadcast]);
+  }, [sessionId, memberCount, isCreator, sendBroadcast]);
 
   // Intercept song end in Pulse — auto-advance from Pulse queue instead of global queue
   useEffect(() => {
-    if (!activeSession) return;
+    if (!sessionId) return;
 
     const unsubscribe = usePlayerStore.subscribe((state, prev) => {
       // Detect song ended: was playing, now not, progress near duration
@@ -458,7 +459,7 @@ export default function Pulse() {
     });
 
     return unsubscribe;
-  }, [activeSession?.id, sendBroadcast, displayName, user?.id, playSongAndSeek]);
+  }, [sessionId, sendBroadcast, displayName, user?.id, playSongAndSeek]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -466,7 +467,6 @@ export default function Pulse() {
       inPulseRef.current = false;
       if (broadcastChannelRef.current) supabase.removeChannel(broadcastChannelRef.current);
       if (dbChannelRef.current) supabase.removeChannel(dbChannelRef.current);
-      if (heartbeatRef.current) clearInterval(heartbeatRef.current);
       if (positionSyncRef.current) clearInterval(positionSyncRef.current);
     };
   }, []);
