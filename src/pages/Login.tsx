@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Loader2, Shield, User } from "lucide-react";
 import { toast } from "sonner";
-import { BrandLogo } from "@/components/layout/Navbar";
+import { AuthShell } from "@/components/auth/AuthShell";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -48,16 +48,8 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl md:text-3xl">
-            <BrandLogo className="text-4xl md:text-3xl" />
-          </h1>
-          <p className="mt-2 text-muted-foreground">Welcome back! Sign in to continue.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-card rounded-3xl p-6 md:p-6 space-y-5 border border-border/50">
+    <AuthShell title="Welcome back">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="text-sm font-medium text-foreground mb-2 block">I am a</label>
             <div className="grid grid-cols-2 gap-3">
@@ -139,7 +131,6 @@ export default function Login() {
             <Link to="/signup" className="text-primary active:underline">Sign up</Link>
           </p>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
