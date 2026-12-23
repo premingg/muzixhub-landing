@@ -1,3 +1,5 @@
+import { Sleeve } from "./Sleeve";
+import { CoverImg } from "./CoverImg";
 import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -49,7 +51,7 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
         {/* Prev button */}
         {totalAlbums > 1 && (
           <button
-            onClick={goPrev}
+            aria-label="Previous album" onClick={goPrev}
             className="absolute left-2 md:left-4 z-20 h-10 w-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border flex items-center justify-center transition-colors"
           >
             <ChevronLeft className="h-5 w-5 text-foreground" />
@@ -72,7 +74,8 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
               const stringLength = isCenter ? 30 : absOffset === 1 ? 20 : 12;
 
               return (
-                <motion.div
+                <motion.button
+                  aria-label={(isCenter ? "Open " : "Show ") + album.name}
                   key={album.id}
                   layout
                   initial={{ opacity: 0, scale: 0.5, y: -60 }}
@@ -121,14 +124,14 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
                   >
                     <div className="aspect-square w-full overflow-hidden">
                       {album.cover_image_url ? (
-                        <img
+                        <CoverImg
                           src={album.cover_image_url}
                           alt={album.name}
                           className="h-full w-full object-cover"
                           draggable={false}
                         />
                       ) : (
-                        <div className="h-full w-full bg-gradient-to-br from-primary/30 to-accent/30" />
+                        <Sleeve seed={album.id} />
                       )}
                     </div>
                     <div className="p-2.5 text-center">
@@ -140,7 +143,7 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
                       </p>
                     </div>
                   </div>
-                </motion.div>
+                </motion.button>
               );
             })}
           </AnimatePresence>
@@ -149,7 +152,7 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
         {/* Next button */}
         {totalAlbums > 1 && (
           <button
-            onClick={goNext}
+            aria-label="Next album" onClick={goNext}
             className="absolute right-2 md:right-4 z-20 h-10 w-10 rounded-full bg-secondary/80 hover:bg-secondary border border-border flex items-center justify-center transition-colors"
           >
             <ChevronRight className="h-5 w-5 text-foreground" />
@@ -163,6 +166,7 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
           {albums.map((_, i) => (
             <button
               key={i}
+              aria-label={"Show album " + (i + 1)} aria-current={i === currentIndex}
               onClick={() => setCurrentIndex(i)}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 i === currentIndex ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
