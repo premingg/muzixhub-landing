@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
@@ -110,8 +111,8 @@ export default function AdminArtists() {
 
       setShowForm(false);
       fetchArtists();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save artist");
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to save artist"));
     } finally {
       setSaving(false);
     }
@@ -126,7 +127,7 @@ export default function AdminArtists() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <h1 className="text-2xl font-display font-bold text-foreground">Manage Artists</h1>
         <button
           onClick={openCreate}
@@ -151,7 +152,7 @@ export default function AdminArtists() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-card border border-border rounded-xl p-5 w-full max-w-md space-y-4"
+              className="bg-card border border-border rounded-xl p-5 w-full max-w-md max-h-[88dvh] overflow-y-auto space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-display font-semibold text-foreground">
@@ -215,7 +216,7 @@ export default function AdminArtists() {
 
       {/* Artist list */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl p-3 animate-pulse">
               <div className="aspect-square rounded-full bg-secondary mb-3 mx-auto w-3/4" />
@@ -226,11 +227,11 @@ export default function AdminArtists() {
       ) : artists.length === 0 ? (
         <p className="text-muted-foreground text-center py-12">No artists yet. Add your first artist!</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4">
           {artists.map((artist) => (
             <div
               key={artist.id}
-              className="group relative bg-card hover:bg-secondary/80 rounded-xl p-4 transition-colors text-center"
+              className="group relative bg-card hover:bg-secondary/80 rounded-xl p-2 sm:p-4 transition-colors text-center"
             >
               <div className="aspect-square rounded-full bg-secondary overflow-hidden mb-3 mx-auto w-3/4">
                 {artist.image_url ? (
@@ -241,16 +242,16 @@ export default function AdminArtists() {
               </div>
               <h3 className="text-sm font-medium text-foreground truncate">{artist.name}</h3>
               {artist.bio && <p className="text-xs text-muted-foreground truncate mt-0.5">{artist.bio}</p>}
-              <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex justify-center gap-2 mt-3">
                 <button
-                  onClick={() => openEdit(artist)}
-                  className="p-1.5 rounded-full bg-secondary hover:bg-primary/20 transition-colors"
+                  aria-label={`Edit ${artist.name}`} onClick={() => openEdit(artist)}
+                  className="grid size-11 place-items-center rounded-full bg-secondary hover:bg-primary/20 transition-colors"
                 >
                   <Pencil className="h-3.5 w-3.5 text-foreground" />
                 </button>
                 <button
-                  onClick={() => setDeleteConfirm(artist)}
-                  className="p-1.5 rounded-full bg-secondary hover:bg-destructive/20 transition-colors"
+                  aria-label={`Delete ${artist.name}`} onClick={() => setDeleteConfirm(artist)}
+                  className="grid size-11 place-items-center rounded-full bg-secondary hover:bg-destructive/20 transition-colors"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </button>

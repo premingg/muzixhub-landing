@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { createRequire } from "node:module";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
@@ -15,6 +16,7 @@ export default defineConfig(() => ({
   plugins: [
     react(),
     VitePWA({
+      includeAssets: ["mark.svg", "afterhours.jpg"],
       registerType: "autoUpdate",
       devOptions: {
         enabled: false,
@@ -26,12 +28,13 @@ export default defineConfig(() => ({
         name: "MuzixHub",
         short_name: "MuzixHub",
         description: "Stream Music Your Way",
-        theme_color: "#0f0f14",
-        background_color: "#0f0f14",
+        theme_color: "#0c0c0e",
+        background_color: "#0c0c0e",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
         icons: [
+          { src: "/mark.svg", sizes: "any", type: "image/svg+xml" },
           {
             src: "/MuzixHub Logo.jpeg",
             sizes: "192x192",
@@ -46,20 +49,21 @@ export default defineConfig(() => ({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          motion: ["framer-motion"],
+          supabase: ["@supabase/supabase-js"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      // Force Vite/Rollup to resolve the jsmediatags package to the
-      // bundled browser build which avoids package export/main issues.
-      // The code imports the package using the full subpath
-      // "jsmediatags/dist/jsmediatags.min.js" so map that exact specifier
-      // to the real file location to avoid double-appending "dist/...".
-      "jsmediatags/dist/jsmediatags.min.js": path.resolve(
-        __dirname,
-        "node_modules/jsmediatags/dist/jsmediatags.min.js"
-      ),
-      // keep a fallback alias for plain imports
-      "jsmediatags": path.resolve(__dirname, "node_modules/jsmediatags/dist/jsmediatags.min.js"),
+      jsmediatags: createRequire(import.meta.url).resolve("jsmediatags/dist/jsmediatags.min.js"),
     },
   },
 }));

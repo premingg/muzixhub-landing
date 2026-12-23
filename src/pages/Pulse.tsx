@@ -30,7 +30,7 @@ type BroadcastEvent =
   | { type: 'queue_update'; queue: Song[]; actioner: string; actionerId: string }
   | { type: 'skip'; song: Song; actioner: string; actionerId: string }
   | { type: 'session_end'; actioner: string; actionerId: string }
-  | { type: 'heartbeat'; member_count: number };
+  | { type: 'heartbeat'; member_count: number; position: number; is_playing: boolean };
 
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -39,7 +39,7 @@ function generateRoomCode() {
   return code;
 }
 
-const pulseTable = () => supabase.from("pulse_sessions" as any) as any;
+const pulseTable = () => supabase.from("pulse_sessions");
 
 export default function Pulse() {
   const { user, profile } = useAuthStore();
@@ -59,7 +59,6 @@ export default function Pulse() {
 
   const broadcastChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const dbChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
-  const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const positionSyncRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inPulseRef = useRef(false);
   const pulseQueueRef = useRef<Song[]>([]);
@@ -113,7 +112,6 @@ export default function Pulse() {
       supabase.removeChannel(dbChannelRef.current);
       dbChannelRef.current = null;
     }
-    if (heartbeatRef.current) clearInterval(heartbeatRef.current);
     if (positionSyncRef.current) clearInterval(positionSyncRef.current);
     setActiveSession(null);
     setActiveSong(null);
@@ -169,7 +167,7 @@ export default function Pulse() {
             break;
           case 'heartbeat': {
             // Drift correction for non-creators
-            const hb = event as any;
+            const hb = event;
             if (hb.position != null && hb.is_playing) {
               const playerState = usePlayerStore.getState();
               const drift = Math.abs(playerState.progress - hb.position);
@@ -191,7 +189,7 @@ export default function Pulse() {
         event: 'UPDATE', schema: 'public', table: 'pulse_sessions',
         filter: `id=eq.${sessionId}`,
       }, (payload) => {
-        const updated = payload.new as any;
+        const updated = payload.new as PulseSession;
         setActiveSession(prev => prev ? { ...prev, ...updated, current_song_data: updated.current_song_data as Song | null, queue: (updated.queue || []) as Song[] } : null);
       })
       .on('postgres_changes', {
@@ -204,7 +202,7 @@ export default function Pulse() {
       .subscribe();
 
     dbChannelRef.current = dc;
-  }, [cleanupAndLeave, user?.id]);
+  }, [cleanupAndLeave, user?.id, playSongAndSeek]);
 
   // Create session
   const handleCreate = async () => {
@@ -288,7 +286,7 @@ export default function Pulse() {
     if (!activeSession) return;
 
     await pulseTable().update({
-      current_song_data: song as any,
+      current_song_data: song,
       current_song_id: song.id,
       is_playing: true,
       current_position: 0,
@@ -332,12 +330,12 @@ export default function Pulse() {
     const newQueue = roomQueue.slice(1);
 
     await pulseTable().update({
-      current_song_data: nextSong as any,
+      current_song_data: nextSong,
       current_song_id: nextSong.id,
       is_playing: true,
       current_position: 0,
       position_updated_at: new Date().toISOString(),
-      queue: newQueue as any,
+      queue: newQueue,
     }).eq("id", activeSession.id);
 
     sendBroadcast({ type: 'skip', song: nextSong, actioner: displayName, actionerId: user?.id || '' });
@@ -352,7 +350,7 @@ export default function Pulse() {
     if (!activeSession) return;
     const newQueue = [...roomQueue, song];
 
-    await pulseTable().update({ queue: newQueue as any }).eq("id", activeSession.id);
+    await pulseTable().update({ queue: newQueue }).eq("id", activeSession.id);
     sendBroadcast({ type: 'queue_update', queue: newQueue, actioner: displayName, actionerId: user?.id || '' });
     setRoomQueue(newQueue);
     setActiveSession(prev => prev ? { ...prev, queue: newQueue } : null);
@@ -367,7 +365,7 @@ export default function Pulse() {
   const removeFromQueue = useCallback(async (index: number) => {
     if (!activeSession) return;
     const newQueue = roomQueue.filter((_, i) => i !== index);
-    await pulseTable().update({ queue: newQueue as any }).eq("id", activeSession.id);
+    await pulseTable().update({ queue: newQueue }).eq("id", activeSession.id);
     sendBroadcast({ type: 'queue_update', queue: newQueue, actioner: displayName, actionerId: user?.id || '' });
     setRoomQueue(newQueue);
     setActiveSession(prev => prev ? { ...prev, queue: newQueue } : null);
@@ -393,9 +391,12 @@ export default function Pulse() {
     }
   };
 
+  const sessionId = activeSession?.id;
+  const memberCount = activeSession?.member_count;
+
   // Position sync + heartbeat broadcast (creator only)
   useEffect(() => {
-    if (!activeSession || !isCreator) return;
+    if (!sessionId || !isCreator) return;
 
     positionSyncRef.current = setInterval(async () => {
       const player = usePlayerStore.getState();
@@ -405,25 +406,25 @@ export default function Pulse() {
         await pulseTable().update({
           current_position: pos,
           position_updated_at: new Date().toISOString(),
-        }).eq("id", activeSession.id);
+        }).eq("id", sessionId);
         // Broadcast heartbeat with position for drift correction
         sendBroadcast({
           type: 'heartbeat',
-          member_count: activeSession.member_count,
+          member_count: memberCount,
           position: pos,
           is_playing: true,
-        } as any);
+        });
       }
     }, 5000);
 
     return () => {
       if (positionSyncRef.current) clearInterval(positionSyncRef.current);
     };
-  }, [activeSession?.id, isCreator, sendBroadcast]);
+  }, [sessionId, memberCount, isCreator, sendBroadcast]);
 
   // Intercept song end in Pulse — auto-advance from Pulse queue instead of global queue
   useEffect(() => {
-    if (!activeSession) return;
+    if (!sessionId) return;
 
     const unsubscribe = usePlayerStore.subscribe((state, prev) => {
       // Detect song ended: was playing, now not, progress near duration
@@ -440,12 +441,12 @@ export default function Pulse() {
           const newQueue = queue.slice(1);
 
           pulseTable().update({
-            current_song_data: nextSong as any,
+            current_song_data: nextSong,
             current_song_id: nextSong.id,
             is_playing: true,
             current_position: 0,
             position_updated_at: new Date().toISOString(),
-            queue: newQueue as any,
+            queue: newQueue,
           }).eq("id", session.id);
 
           sendBroadcast({ type: 'skip', song: nextSong, actioner: displayName, actionerId: user?.id || '' });
@@ -458,7 +459,7 @@ export default function Pulse() {
     });
 
     return unsubscribe;
-  }, [activeSession?.id, sendBroadcast, displayName, user?.id, playSongAndSeek]);
+  }, [sessionId, sendBroadcast, displayName, user?.id, playSongAndSeek]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -466,7 +467,6 @@ export default function Pulse() {
       inPulseRef.current = false;
       if (broadcastChannelRef.current) supabase.removeChannel(broadcastChannelRef.current);
       if (dbChannelRef.current) supabase.removeChannel(dbChannelRef.current);
-      if (heartbeatRef.current) clearInterval(heartbeatRef.current);
       if (positionSyncRef.current) clearInterval(positionSyncRef.current);
     };
   }, []);
@@ -679,11 +679,17 @@ export default function Pulse() {
   // ===== LOBBY VIEW =====
   return (
     <div className="p-4 md:p-6 space-y-8">
-      <div className="text-center space-y-2 pt-8">
-        <Zap className="h-12 w-12 text-primary mx-auto" />
-        <h1 className="text-3xl font-display font-bold text-foreground">Pulse</h1>
+      <div className="relative isolate overflow-hidden rounded-3xl bg-card border border-border text-center space-y-3 py-12 px-5">
+        <div aria-hidden className="relative mx-auto mb-6 grid size-24 place-items-center rounded-full bg-primary">
+          {[1, 2, 3, 4].map((ring) => (
+            <span key={ring} className="absolute rounded-full border border-accent/20 motion-safe:animate-pulse"
+              style={{ inset: -ring * 22, animationDelay: ring * 220 + "ms", zIndex: -1 }} />
+          ))}
+          <Zap className="size-12 -rotate-12 fill-black text-black" />
+        </div>
+        <h1 className="text-5xl font-bold">Pulse</h1>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Listen together in real-time. Create a session or join one with a code.
+          Listen together in real time. Start a session or join with a code.
         </p>
       </div>
 

@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
@@ -122,7 +123,7 @@ export default function AdminAlbumUpload() {
         cover_image_url: coverUrl,
         description: albumDescription || null,
         created_by: user.id,
-      } as any).select("id").single();
+      }).select("id").single();
       if (albumError) throw albumError;
 
       // Upload each track
@@ -153,7 +154,7 @@ export default function AdminAlbumUpload() {
           cover_telegram_file_id: coverTelegramFileId,
           duration,
           uploaded_by: user.id,
-        } as any).select("id").single();
+        }).select("id").single();
 
         if (songError) throw songError;
         songIds.push(songData.id);
@@ -161,7 +162,7 @@ export default function AdminAlbumUpload() {
         // Add moods
         if (track.selectedMoods.length > 0) {
           await supabase.from("song_moods").insert(
-            track.selectedMoods.map((moodId) => ({ song_id: songData.id, mood_id: moodId })) as any
+            track.selectedMoods.map((moodId) => ({ song_id: songData.id, mood_id: moodId }))
           );
         }
       }
@@ -169,13 +170,13 @@ export default function AdminAlbumUpload() {
       // Link songs to album
       setUploadProgress("Linking songs to album...");
       await supabase.from("album_songs").insert(
-        songIds.map((sid, i) => ({ album_id: albumData.id, song_id: sid, position: i + 1 })) as any
+        songIds.map((sid, i) => ({ album_id: albumData.id, song_id: sid, position: i + 1 }))
       );
 
       toast.success(`Album "${albumName}" uploaded with ${tracks.length} tracks!`);
       navigate("/admin/albums");
-    } catch (err: any) {
-      toast.error(err.message || "Upload failed");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed"));
     } finally {
       setLoading(false);
       setUploadProgress("");
@@ -194,8 +195,8 @@ export default function AdminAlbumUpload() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Album Art</label>
-            <button type="button" onClick={() => coverRef.current?.click()} className="w-full aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
-              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Click to upload</span></>}
+            <button type="button" onClick={() => coverRef.current?.click()} className="w-full max-sm:max-h-44 aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
+              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Choose artwork</span></>}
             </button>
             <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
           </div>
@@ -236,7 +237,7 @@ export default function AdminAlbumUpload() {
           <label className="text-sm font-medium text-foreground mb-1.5 block">Songs *</label>
           <button type="button" onClick={() => audioRef.current?.click()} className="w-full bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors rounded-xl p-4 flex items-center justify-center gap-2">
             <Music className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">Click to add audio files (select multiple)</span>
+            <span className="text-sm text-muted-foreground">Choose one or more audio files</span>
           </button>
           <input ref={audioRef} type="file" accept="audio/*" multiple className="hidden" onChange={handleAudioFiles} />
         </div>
@@ -250,25 +251,25 @@ export default function AdminAlbumUpload() {
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-muted-foreground w-6 text-center">{i + 1}</span>
                   {track.editing ? (
-                    <input autoFocus type="text" value={track.title} onChange={(e) => updateTrack(i, { title: e.target.value })} onBlur={() => updateTrack(i, { editing: false })} onKeyDown={(e) => e.key === "Enter" && updateTrack(i, { editing: false })} className="flex-1 bg-secondary rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                    <input autoFocus type="text" value={track.title} onChange={(e) => updateTrack(i, { title: e.target.value })} onBlur={() => updateTrack(i, { editing: false })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); updateTrack(i, { editing: false }); } }} className="min-w-0 flex-1 bg-secondary rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
                   ) : (
                     <span className="flex-1 text-sm text-foreground truncate">{track.title}</span>
                   )}
-                  <button type="button" onClick={() => updateTrack(i, { editing: !track.editing })} className="text-muted-foreground hover:text-foreground">
+                  <button type="button" aria-label={"Edit " + track.title} onClick={() => updateTrack(i, { editing: !track.editing })} className="text-muted-foreground hover:text-foreground">
                     {track.editing ? <Check className="h-4 w-4" /> : <Edit2 className="h-3.5 w-3.5" />}
                   </button>
-                  <button type="button" onClick={() => removeTrack(i)} className="text-muted-foreground hover:text-destructive">
+                  <button type="button" aria-label={"Remove " + track.title} onClick={() => removeTrack(i)} className="text-muted-foreground hover:text-destructive">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex gap-2 ml-9">
+                <div className="flex flex-wrap gap-2 sm:ml-9">
                   <Select value={track.genre} onValueChange={(v) => updateTrack(i, { genre: v })}>
                     <SelectTrigger className="h-8 text-xs bg-secondary border-none w-32"><SelectValue placeholder="Genre" /></SelectTrigger>
                     <SelectContent>{GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
                   </Select>
                   <div className="flex flex-wrap gap-1">
                     {moods.slice(0, 6).map((mood) => (
-                      <button key={mood.id} type="button" onClick={() => toggleTrackMood(i, mood.id)} className={`text-xs px-2 py-0.5 rounded-full transition-colors ${track.selectedMoods.includes(mood.id) ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground hover:bg-secondary/80"}`}>
+                      <button aria-label={mood.name} aria-pressed={track.selectedMoods.includes(mood.id)} key={mood.id} type="button" onClick={() => toggleTrackMood(i, mood.id)} className={`text-sm min-w-10 min-h-10 rounded-full transition-colors ${track.selectedMoods.includes(mood.id) ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground hover:bg-secondary/80"}`}>
                         {mood.emoji}
                       </button>
                     ))}
@@ -290,7 +291,7 @@ export default function AdminAlbumUpload() {
           </div>
         )}
 
-        <button type="submit" disabled={loading || tracks.length === 0} className="gradient-primary text-primary-foreground font-medium py-2.5 px-6 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
+        <button type="submit" disabled={loading || tracks.length === 0} className="w-full sm:w-auto min-h-12 justify-center gradient-primary text-primary-foreground font-medium py-2.5 px-6 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {loading ? "Uploading..." : `Upload Album (${tracks.length} tracks)`}
         </button>

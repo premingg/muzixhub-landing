@@ -42,7 +42,7 @@ export function ListeningHeatmap() {
 
       if (activity) {
         setData(
-          (activity as any[]).map((a) => ({
+          (activity).map((a) => ({
             date: a.date,
             minutes: a.minutes_listened,
             songs: a.songs_played,

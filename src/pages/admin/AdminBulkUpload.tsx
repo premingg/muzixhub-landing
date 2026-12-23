@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef } from "react";
 import jsmediatags from "jsmediatags";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,7 @@ interface Row {
 function readTags(file: File): Promise<{ title?: string; artist?: string; album?: string }> {
   return new Promise((resolve) => {
     jsmediatags.read(file, {
-      onSuccess: (tag: any) => {
+      onSuccess: (tag: { tags?: { title?: string; artist?: string; album?: string } }) => {
         const t = tag.tags || {};
         resolve({ title: t.title, artist: t.artist, album: t.album });
       },
@@ -138,7 +139,7 @@ export default function AdminBulkUpload() {
 
     const { data: created, error } = await supabase
       .from("albums")
-      .insert({ name: cleanName, artist: cleanArtist, created_by: user?.id ?? null } as any)
+      .insert({ name: cleanName, artist: cleanArtist, created_by: user?.id ?? null })
       .select("id")
       .single();
     if (error || !created) throw new Error(`Failed to create album "${cleanName}": ${error?.message || ""}`);
@@ -182,7 +183,7 @@ export default function AdminBulkUpload() {
             telegram_file_id: fileId,
             duration: r.duration || null,
             uploaded_by: user.id,
-          } as any);
+          });
         if (dbErr) throw dbErr;
 
         // Auto-create / link album
@@ -190,7 +191,7 @@ export default function AdminBulkUpload() {
           try {
             const albumId = await ensureAlbum(albumCache, r.album, r.artist);
             if (albumId) {
-              await supabase.from("album_songs").insert({ album_id: albumId, song_id: songId } as any);
+              await supabase.from("album_songs").insert({ album_id: albumId, song_id: songId });
             }
           } catch (albumErr) {
             console.warn("Album link failed:", albumErr);
@@ -198,8 +199,8 @@ export default function AdminBulkUpload() {
         }
 
         updateRow(r.id, { status: "success" });
-      } catch (err: any) {
-        updateRow(r.id, { status: "error", error: err?.message || "Upload failed" });
+      } catch (err) {
+        updateRow(r.id, { status: "error", error: errorMessage(err, "Upload failed") });
       }
     }
 
@@ -218,7 +219,7 @@ export default function AdminBulkUpload() {
     <div className="p-4 md:p-6 max-w-6xl">
       <h1 className="text-2xl font-display font-bold text-foreground mb-2">Bulk Upload Songs</h1>
       <p className="text-sm text-muted-foreground mb-6">
-        Drag & drop multiple MP3 files. Metadata is auto-extracted. Edit any field before uploading.
+        Choose MP3s to import their details. Review each track before uploading.
       </p>
 
       <div
@@ -230,10 +231,10 @@ export default function AdminBulkUpload() {
         onDragLeave={() => dropRef.current?.classList.remove("border-primary")}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
-        className="rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors p-10 text-center cursor-pointer mb-6"
+        className="rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors p-5 sm:p-10 text-center cursor-pointer mb-6"
       >
         <Upload className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
-        <p className="text-sm text-foreground font-medium">Drop MP3 files here, or click to select</p>
+        <p className="text-sm text-foreground font-medium">Choose files or drop MP3s here</p>
         <p className="text-xs text-muted-foreground mt-1">Multiple files supported</p>
         <input
           ref={inputRef}
@@ -269,8 +270,8 @@ export default function AdminBulkUpload() {
           )}
 
           <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary/60">
+            <table className="w-full text-sm max-lg:block">
+              <thead className="bg-secondary/60 max-lg:sr-only">
                 <tr className="text-left">
                   <th className="px-3 py-2 w-10"></th>
                   <th className="px-3 py-2 font-medium text-muted-foreground">Title</th>
@@ -280,10 +281,11 @@ export default function AdminBulkUpload() {
                   <th className="px-3 py-2 w-10"></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-lg:block">
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border align-top">
+                  <tr key={r.id} className="border-t border-border align-top max-lg:block max-lg:py-3 max-lg:relative max-lg:[&>td]:block max-lg:[&>td]:min-w-0 max-lg:[&>td:last-child]:absolute max-lg:[&>td:last-child]:top-0 max-lg:[&>td:last-child]:right-0">
                     <td className="px-3 py-2">
+                      <span className="lg:sr-only text-xs capitalize text-muted-foreground">{r.status === "error" ? r.error : r.status}</span>
                       {r.status === "pending" && <Clock className="h-4 w-4 text-muted-foreground" />}
                       {r.status === "uploading" && <Loader2 className="h-4 w-4 text-primary animate-spin" />}
                       {r.status === "success" && <CheckCircle2 className="h-4 w-4 text-green-500" />}
@@ -293,9 +295,10 @@ export default function AdminBulkUpload() {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 min-w-[180px]">
+                    <td className="px-3 py-2 lg:min-w-[180px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Title</span>
                       <input
-                        value={r.title}
+                        aria-label="title" value={r.title}
                         onChange={(e) => updateRow(r.id, { title: e.target.value })}
                         disabled={isUploading}
                         className="w-full bg-secondary rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -304,24 +307,27 @@ export default function AdminBulkUpload() {
                         <Music className="h-3 w-3 inline mr-1" />{r.file.name}
                       </p>
                     </td>
-                    <td className="px-3 py-2 min-w-[150px]">
+                    <td className="px-3 py-2 lg:min-w-[150px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Main artist</span>
                       <input
-                        value={r.artist}
+                        aria-label="artist" value={r.artist}
                         onChange={(e) => updateRow(r.id, { artist: e.target.value })}
                         disabled={isUploading}
                         className="w-full bg-secondary rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
                       />
                     </td>
-                    <td className="px-3 py-2 min-w-[220px]">
+                    <td className="px-3 py-2 lg:min-w-[220px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Featuring</span>
                       <FeaturingArtistsInput
                         value={r.featuring}
                         onChange={(next) => updateRow(r.id, { featuring: next })}
                         placeholder="Add featured artist"
                       />
                     </td>
-                    <td className="px-3 py-2 min-w-[150px]">
+                    <td className="px-3 py-2 lg:min-w-[150px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Album</span>
                       <input
-                        value={r.album}
+                        aria-label="album" value={r.album}
                         onChange={(e) => updateRow(r.id, { album: e.target.value })}
                         disabled={isUploading}
                         className="w-full bg-secondary rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -330,9 +336,9 @@ export default function AdminBulkUpload() {
                     </td>
                     <td className="px-3 py-2">
                       <button
-                        onClick={() => removeRow(r.id)}
+                        aria-label={"Remove " + r.file.name} onClick={() => removeRow(r.id)}
                         disabled={isUploading}
-                        className="p-1 text-muted-foreground hover:text-destructive transition-colors disabled:opacity-30"
+                        className="grid size-11 place-items-center text-muted-foreground hover:text-destructive transition-colors disabled:opacity-30"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -343,7 +349,7 @@ export default function AdminBulkUpload() {
             </table>
           </div>
 
-          <div className="flex items-center justify-between mt-5">
+          <div className="flex flex-wrap gap-3 items-center justify-between mt-5">
             <p className="text-sm text-muted-foreground">
               {rows.length} song{rows.length === 1 ? "" : "s"} ready
               {rows.filter((r) => r.status === "success").length > 0 &&

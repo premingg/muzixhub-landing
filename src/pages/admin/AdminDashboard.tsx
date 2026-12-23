@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Music, Users, PlayCircle, Disc3, Mic2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Upload, Music, Users, PlayCircle, Disc3, Mic2 } from "lucide-react";
 
 interface Stats {
   totalSongs: number;
@@ -64,7 +65,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <div className="p-6 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl p-5 animate-pulse h-28" />
           ))}
@@ -75,18 +76,23 @@ export default function AdminDashboard() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <h1 className="text-2xl font-display font-bold text-foreground">Dashboard</h1>
+      <div className="flex flex-wrap gap-4 items-center justify-between">
+        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <Link to="/admin/upload" className="inline-flex gap-2 items-center rounded-full px-4 min-h-11 bg-primary text-primary-foreground text-sm font-bold">
+          <Upload className="size-4" /> Upload song
+        </Link>
+      </div>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
         {statCards.map((card) => (
-          <div key={card.label} className="bg-card rounded-xl p-5 border border-border">
+          <div key={card.label} className="bg-card rounded-2xl p-4 border border-border last:col-span-2 sm:last:col-auto">
             <div className="flex items-center justify-between mb-3">
               <div className={`h-10 w-10 rounded-lg bg-gradient-to-br ${card.color} flex items-center justify-center`}>
                 <card.icon className="h-5 w-5 text-primary-foreground" />
               </div>
             </div>
-            <p className="text-2xl font-display font-bold text-foreground">{card.value.toLocaleString()}</p>
+            <p className="text-2xl font-display font-bold text-foreground break-words tabular-nums">{card.value.toLocaleString()}</p>
             <p className="text-sm text-muted-foreground">{card.label}</p>
           </div>
         ))}
@@ -100,15 +106,15 @@ export default function AdminDashboard() {
         ) : (
           <div className="space-y-3">
             {topSongs.map((song, i) => (
-              <div key={song.title} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                <div className="flex items-center gap-3">
+              <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                <div className="min-w-0 flex items-center gap-3 mr-2">
                   <span className="text-sm text-muted-foreground w-6">{i + 1}</span>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{song.title}</p>
-                    <p className="text-xs text-muted-foreground">{song.artist}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">{song.title}</p>
+                    <p className="truncate text-xs text-muted-foreground">{song.artist}</p>
                   </div>
                 </div>
-                <span className="text-sm text-muted-foreground">{song.plays.toLocaleString()} plays</span>
+                <span className="shrink-0 text-xs tabular-nums text-primary">{song.plays.toLocaleString()} plays</span>
               </div>
             ))}
           </div>

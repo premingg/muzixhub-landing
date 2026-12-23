@@ -98,7 +98,7 @@ export function SongContextMenu({ song, triggerClassName = "" }: SongContextMenu
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-        <button className={`text-muted-foreground hover:text-foreground transition-colors ${triggerClassName}`}>
+        <button aria-label={"Options for " + song.title} className={`grid min-h-8 min-w-8 place-items-center text-muted-foreground hover:text-foreground transition-colors ${triggerClassName}`}>
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </DropdownMenuTrigger>

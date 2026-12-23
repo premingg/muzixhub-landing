@@ -1,7 +1,10 @@
+import { motion } from "framer-motion";
 import { NavLink, useLocation } from "react-router-dom";
-import { Home, Compass, Library, Zap, User } from "lucide-react";
+import { Home, Compass, Library, Zap, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlayerStore } from "@/store/playerStore";
+
+import { useAuthStore } from "@/store/authStore";
 
 const tabs = [
   { to: "/home", label: "Home", icon: Home },
@@ -13,29 +16,31 @@ const tabs = [
 
 export function BottomNav() {
   const location = useLocation();
-  const { showFullPlayer, toggleFullPlayer } = usePlayerStore();
-
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  const destinations = isAdmin
+    ? [...tabs, { to: "/admin/dashboard", label: "Admin", icon: Shield }]
+    : tabs;
+  const showFullPlayer = usePlayerStore((state) => state.showFullPlayer);
   if (showFullPlayer) return null;
-
-  const handleNavClick = () => {
-    if (showFullPlayer) toggleFullPlayer();
-  };
 
   return (
     <nav
+      aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-xl border-t border-border/50"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex items-center justify-around h-14">
-        {tabs.map((tab) => {
+        {destinations.map((tab) => {
           const isActive = location.pathname === tab.to || location.pathname.startsWith(tab.to + "/");
           return (
             <NavLink
               key={tab.to}
               to={tab.to}
-              onClick={handleNavClick}
-              className="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] active:scale-95 transition-transform"
+              className="relative flex flex-1 flex-col items-center justify-center gap-1 min-w-0 h-full active:scale-95 transition-transform"
             >
+              {isActive && (
+                <motion.span layoutId="active-tab" className="absolute top-0 h-[3px] w-6 rounded-full bg-primary" />
+              )}
               <tab.icon
                 className={cn(
                   "h-5 w-5 transition-colors",

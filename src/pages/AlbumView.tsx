@@ -39,6 +39,7 @@ export default function AlbumView() {
         .eq("id", decodedAlbum)
         .maybeSingle();
 
+      let tracks: Song[];
       if (albumData) {
         setAlbumInfo({ name: albumData.name, artist: albumData.artist, cover_image_url: albumData.cover_image_url });
         // Load songs from album_songs junction
@@ -47,8 +48,7 @@ export default function AlbumView() {
           .select("songs(*)")
           .eq("album_id", albumData.id)
           .order("position");
-        const loadedSongs = (asSongs || []).map((d) => d.songs as unknown as Song);
-        setSongs(loadedSongs);
+        tracks = (asSongs || []).map((d) => d.songs as unknown as Song).filter(Boolean);
       } else {
         // Fallback: legacy album name match
         const { data } = await supabase
@@ -56,17 +56,19 @@ export default function AlbumView() {
           .select("*")
           .eq("album", decodedAlbum)
           .order("created_at", { ascending: true });
-        const loadedSongs: Song[] = data || [];
-        setSongs(loadedSongs);
-        if (loadedSongs.length > 0) {
-          setAlbumInfo({ name: decodedAlbum, artist: loadedSongs[0].artist, cover_image_url: loadedSongs[0].cover_image_url });
+        tracks = data || [];
+        if (tracks.length > 0) {
+          setAlbumInfo({ name: decodedAlbum, artist: tracks[0].artist, cover_image_url: tracks[0].cover_image_url });
         }
       }
 
-      // Auto-detect and backfill missing durations
-      songs.forEach((song) => {
+      setSongs(tracks);
+
+      // Read metadata from this response, not the previous render.
+      tracks.forEach((song) => {
         if ((!song.duration || song.duration === 0) && song.audio_url) {
           const audio = new Audio();
+          audio.preload = "metadata";
           audio.src = song.audio_url;
           audio.addEventListener("loadedmetadata", () => {
             const dur = Math.round(audio.duration);
@@ -125,8 +127,8 @@ export default function AlbumView() {
         <span className="text-sm">Back</span>
       </button>
 
-      <div className="flex items-end gap-6 mb-8">
-        <div className="h-40 w-40 md:h-52 md:w-52 rounded-xl bg-secondary overflow-hidden flex-shrink-0 shadow-lg">
+      <div className="release-header flex flex-col sm:flex-row items-center sm:items-end text-center sm:text-left gap-6 mb-8">
+        <div className="h-40 w-40 md:h-52 md:w-52 rounded-xl bg-secondary overflow-hidden flex-shrink-0 shadow-2xl -rotate-3">
           {coverImage ? (
             <CoverImg src={coverImage} alt={albumInfo?.name || decodedAlbum} className="h-full w-full object-cover" />
           ) : (
@@ -135,7 +137,7 @@ export default function AlbumView() {
         </div>
         <div className="min-w-0">
           <p className="text-xs uppercase text-muted-foreground tracking-wider mb-1">Album</p>
-          <h1 className="text-2xl md:text-4xl font-display font-bold text-foreground truncate">{albumInfo?.name || decodedAlbum}</h1>
+          <h1 className="text-2xl md:text-4xl font-display font-bold text-foreground">{albumInfo?.name || decodedAlbum}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {albumInfo?.artist || songs[0]?.artist} • {songs.length} song{songs.length !== 1 ? "s" : ""}
             {(() => {

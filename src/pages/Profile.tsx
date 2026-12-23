@@ -1,9 +1,10 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
-import { useNavigate } from "react-router-dom";
-import { LogOut, Heart, Clock, BarChart3, Disc3, Play, Flame, Trophy, Activity, Camera, User, Crown } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { LogOut, Heart, Clock, BarChart3, Disc3, Play, Flame, Trophy, Activity, Camera, User, Crown, Shield } from "lucide-react";
 import { useLikedSongs } from "@/hooks/useLikedSongs";
 import { PageTransition } from "@/components/PageTransition";
 import { usePlayerStore, type Song } from "@/store/playerStore";
@@ -48,7 +49,7 @@ interface TopArtist { name: string; image_url: string | null; totalPlays: number
 
 function StatsSkeleton() {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-md:[&>:last-child]:col-span-2">
       {Array.from({ length: 3 }).map((_, i) => (
         <div key={i} className="bg-card rounded-xl p-4 border border-border/50">
           <Skeleton className="h-4 w-20 mb-2" />
@@ -74,7 +75,7 @@ function ArtistsSkeleton() {
 }
 
 export default function Profile() {
-  const { profile, user, logout, fetchProfile } = useAuthStore();
+  const { profile, user, isAdmin, logout, fetchProfile } = useAuthStore();
   const navigate = useNavigate();
   const [totalMinutes, setTotalMinutes] = useState(0);
   const [topGenre, setTopGenre] = useState("—");
@@ -100,7 +101,7 @@ export default function Profile() {
         .eq("user_id", user.id);
       
       if (activityData && activityData.length > 0) {
-        const total = (activityData as any[]).reduce((sum, a) => sum + (a.minutes_listened || 0), 0);
+        const total = (activityData).reduce((sum, a) => sum + (a.minutes_listened || 0), 0);
         setTotalMinutes(Math.round(total));
       }
 
@@ -190,8 +191,8 @@ export default function Profile() {
       if (updateError) throw updateError;
       await fetchProfile(user.id);
       toast.success("Profile picture updated!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to upload avatar");
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to upload avatar"));
     } finally {
       setUploadingAvatar(false);
     }
@@ -205,12 +206,12 @@ export default function Profile() {
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col sm:flex-row items-center gap-6"
+          className="flex flex-col sm:flex-row items-center gap-6 rounded-3xl bg-gradient-to-r from-accent/20 via-card to-card p-5 md:p-8 border border-border"
         >
           {profile?.profile_image ? (
             <div className="relative group/avatar">
               <motion.img src={profile.profile_image} alt={profile.username} className="h-28 w-28 rounded-full object-cover glow-shadow" whileHover={{ scale: 1.08, rotate: 3 }} transition={{ type: "spring", stiffness: 300 }} />
-              <button onClick={() => fileInputRef.current?.click()} className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover/avatar:opacity-100 transition-opacity cursor-pointer" disabled={uploadingAvatar}>
+              <button aria-label="Change profile picture" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full border-2 border-card bg-black hover:scale-105 transition-transform" disabled={uploadingAvatar}>
                 <Camera className="h-6 w-6 text-white" />
               </button>
             </div>
@@ -219,15 +220,20 @@ export default function Profile() {
               <motion.div className="h-28 w-28 rounded-full gradient-primary flex items-center justify-center text-4xl font-display font-bold text-primary-foreground glow-shadow" whileHover={{ scale: 1.08, rotate: 3 }} transition={{ type: "spring", stiffness: 300 }}>
                 {profile?.username?.[0]?.toUpperCase() || "U"}
               </motion.div>
-              <button onClick={() => fileInputRef.current?.click()} className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover/avatar:opacity-100 transition-opacity cursor-pointer" disabled={uploadingAvatar}>
+              <button aria-label="Change profile picture" onClick={() => fileInputRef.current?.click()} className="absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full border-2 border-card bg-black hover:scale-105 transition-transform" disabled={uploadingAvatar}>
                 <Camera className="h-6 w-6 text-white" />
               </button>
             </div>
           )}
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-          <div className="text-center sm:text-left">
+          <div className="min-w-0 max-w-full break-words text-center sm:text-left">
             <h1 className="text-3xl font-display font-bold text-foreground">{profile?.username || "User"}</h1>
             <p className="text-muted-foreground mt-1">{profile?.email}</p>
+            {isAdmin && (
+              <Link to="/admin/dashboard" className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 min-h-11 text-primary text-sm font-bold mt-3 hover:bg-primary/20">
+                <Shield className="h-4 w-4" /> Admin panel
+              </Link>
+            )}
             <motion.button onClick={handleLogout} className="mt-3 flex items-center gap-2 text-sm text-destructive hover:opacity-80 transition-opacity mx-auto sm:mx-0" whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
               <LogOut className="h-4 w-4" /> Sign out
             </motion.button>
@@ -236,7 +242,7 @@ export default function Profile() {
 
         {/* Stats Grid */}
         {loading ? <StatsSkeleton /> : (
-          <motion.div className="grid grid-cols-2 md:grid-cols-3 gap-3" variants={staggerContainer} initial="hidden" animate="show">
+          <motion.div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-md:[&>:last-child]:col-span-2" variants={staggerContainer} initial="hidden" animate="show">
             {[
               { label: "Liked Songs", value: likeCount.toString(), icon: Heart, color: "from-rose-500/20 to-rose-500/5" },
               { label: "Minutes Listened", value: totalMinutes.toString(), icon: Clock, color: "from-accent/20 to-accent/5" },

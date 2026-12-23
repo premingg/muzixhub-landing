@@ -1,3 +1,4 @@
+import { Sleeve } from "@/components/Sleeve";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -16,18 +17,7 @@ const genres = [
   "K-Pop", "Lo-fi", "Phonk", "Other",
 ];
 
-const genreColors = [
-  "from-rose-500/50 to-pink-600/50", "from-violet-500/50 to-purple-600/50",
-  "from-blue-500/50 to-indigo-600/50", "from-cyan-500/50 to-teal-600/50",
-  "from-red-500/50 to-orange-600/50", "from-amber-500/50 to-yellow-600/50",
-  "from-emerald-500/50 to-green-600/50", "from-sky-500/50 to-blue-600/50",
-  "from-orange-500/50 to-red-600/50", "from-lime-500/50 to-emerald-600/50",
-  "from-slate-500/50 to-zinc-600/50", "from-teal-500/50 to-cyan-600/50",
-  "from-fuchsia-500/50 to-pink-600/50", "from-green-500/50 to-lime-600/50",
-  "from-indigo-500/50 to-blue-600/50", "from-yellow-500/50 to-orange-600/50",
-  "from-pink-500/50 to-rose-600/50", "from-purple-400/50 to-indigo-500/50",
-  "from-red-600/50 to-rose-700/50", "from-zinc-500/50 to-slate-600/50",
-];
+const genreColors = ["#c9b8ff", "#ff946d", "#d4fe55", "#ffa3c9", "#94dfff"];
 
 interface Album { id: string; name: string; cover_image_url: string | null; songCount: number; }
 
@@ -39,15 +29,15 @@ const popIn = { hidden: { opacity: 0, scale: 0.8, y: 15 }, show: { opacity: 1, s
 function SongCardWithMenu({ song, allSongs }: { song: Song; allSongs: Song[] }) {
   const navigate = useNavigate();
   return (
-    <motion.div variants={popIn} whileHover={{ y: -6, scale: 1.03 }} whileTap={{ scale: 0.97 }} className="group relative bg-card hover:bg-secondary/80 rounded-xl p-3 cursor-pointer" onClick={() => usePlayerStore.getState().playSong(song, allSongs)}>
-      <div className="relative aspect-square rounded-lg bg-secondary overflow-hidden mb-3">
-        {song.cover_image_url ? <CoverImg src={song.cover_image_url} alt={song.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30 group-hover:opacity-50 transition-opacity" />}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <motion.button whileHover={{ scale: 1.2 }} whileTap={{ scale: 0.85 }} className="h-9 w-9 rounded-full bg-black/10 flex items-center justify-center hover:bg-black/25 transition-colors opacity-80">
-            <Play className="h-4 w-4 text-white/30 ml-0.5" />
+    <motion.div variants={popIn} whileHover={{ y: -6, scale: 1.03 }} whileTap={{ scale: 0.97 }} className="group relative min-w-0 hover:bg-card rounded-2xl p-1.5 cursor-pointer" onClick={() => usePlayerStore.getState().playSong(song, allSongs)}>
+      <div className="relative aspect-square rounded-2xl bg-secondary overflow-hidden mb-3">
+        {song.cover_image_url ? <CoverImg src={song.cover_image_url} alt={song.title} className="h-full w-full object-cover" /> : <Sleeve seed={song.id} />}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+          <motion.button aria-label={"Play " + song.title} whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }} className="size-12 rounded-full bg-primary flex items-center justify-center shadow-lg">
+            <Play className="h-4 w-4 text-primary-foreground ml-0.5" />
           </motion.button>
         </div>
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
           <div className="h-7 w-7 rounded-full bg-secondary/90 backdrop-blur-sm flex items-center justify-center hover:bg-secondary transition-colors">
             <SongContextMenu song={song} />
           </div>
@@ -61,7 +51,7 @@ function SongCardWithMenu({ song, allSongs }: { song: Song; allSongs: Song[] }) 
 
 function SongGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="bg-card rounded-xl p-3">
           <Skeleton className="aspect-square rounded-lg mb-3" />
@@ -78,7 +68,7 @@ function HScrollSkeleton() {
     <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex-shrink-0 w-36">
-          <Skeleton className="h-20 w-20 rounded-lg mx-auto" />
+          <Skeleton className="size-32 rounded-2xl mx-auto" />
           <Skeleton className="h-3 w-28 mt-2" />
           <Skeleton className="h-2.5 w-20 mt-1" />
         </div>
@@ -154,7 +144,8 @@ export default function Explore() {
 
   return (
     <PageTransition>
-      <div className="p-4 md:p-6 space-y-8 md:space-y-10">
+      <div className="p-4 pt-2 md:px-6 lg:px-8 space-y-8 md:space-y-10">
+        <h1 className="font-bold text-4xl md:text-6xl">Explore<span className="text-primary">.</span></h1>
 
         {/* Mobile search bar at top */}
         <div className="md:hidden">
@@ -172,16 +163,16 @@ export default function Explore() {
           <section>
             <div className="flex items-center gap-2 mb-4">
               <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Trending</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Trending</h2>
             </div>
             <div className="md:hidden"><HScrollSkeleton /></div>
             <div className="hidden md:block"><SongGridSkeleton /></div>
           </section>
         ) : trendingSongs.length > 0 ? (
-          <section className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <section>
             <div className="flex items-center gap-2 mb-4">
               <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Trending</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Trending</h2>
               <span className="text-xs text-muted-foreground ml-1">Last 24h</span>
             </div>
             {/* Mobile: horizontal scroll */}
@@ -192,16 +183,16 @@ export default function Explore() {
                   className="flex-shrink-0 w-36 cursor-pointer active:scale-95 transition-transform"
                   onClick={() => usePlayerStore.getState().playSong(s, trendingSongs)}
                 >
-                  <div className="h-20 w-20 rounded-lg bg-secondary overflow-hidden mx-auto">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                  <div className="size-32 rounded-2xl bg-secondary overflow-hidden mx-auto">
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-2 text-center">{s.title}</p>
-                  <p className="text-[10px] text-muted-foreground truncate text-center">{s.artist}</p>
+                  <p className="text-xs text-muted-foreground truncate text-center">{s.artist}</p>
                 </div>
               ))}
             </div>
             {/* Desktop: grid */}
-            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
+            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
               {trendingSongs.map((s) => <SongCardWithMenu key={s.id} song={s} allSongs={trendingSongs} />)}
             </motion.div>
           </section>
@@ -209,10 +200,10 @@ export default function Explore() {
 
         {/* New Releases */}
         {newReleases.length > 0 && (
-          <section className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <section>
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">New Releases</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">New Releases</h2>
               <span className="text-xs text-muted-foreground ml-1">Last 48h</span>
             </div>
             {/* Mobile: horizontal scroll */}
@@ -223,16 +214,16 @@ export default function Explore() {
                   className="flex-shrink-0 w-36 cursor-pointer active:scale-95 transition-transform"
                   onClick={() => usePlayerStore.getState().playSong(s, newReleases)}
                 >
-                  <div className="h-20 w-20 rounded-lg bg-secondary overflow-hidden mx-auto">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                  <div className="size-32 rounded-2xl bg-secondary overflow-hidden mx-auto">
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-2 text-center">{s.title}</p>
-                  <p className="text-[10px] text-muted-foreground truncate text-center">{s.artist}</p>
+                  <p className="text-xs text-muted-foreground truncate text-center">{s.artist}</p>
                 </div>
               ))}
             </div>
             {/* Desktop: grid */}
-            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
+            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
               {newReleases.map((s) => <SongCardWithMenu key={s.id} song={s} allSongs={newReleases} />)}
             </motion.div>
           </section>
@@ -240,10 +231,10 @@ export default function Explore() {
 
         {/* Albums */}
         {albums.length > 0 && (
-          <motion.section initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }} className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <motion.section initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }}>
             <div className="flex items-center gap-2 mb-4">
               <Disc3 className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Browse Albums</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Browse Albums</h2>
             </div>
             <AlbumCarousel3D albums={albums} />
           </motion.section>
@@ -253,19 +244,22 @@ export default function Explore() {
         <motion.section initial="hidden" animate="show" variants={stagger}>
           <motion.div variants={fadeUp} className="flex items-center gap-2 mb-4">
             <Music className="h-5 w-5 text-primary" />
-            <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Browse Genres</h2>
+            <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Browse Genres</h2>
           </motion.div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-3" style={{ perspective: "800px" }}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-3" style={{ perspective: "800px" }}>
             {genres.map((g, i) => (
-              <motion.div
+              <motion.button
                 key={g}
+                aria-pressed={selectedGenre === g}
+                style={{ backgroundColor: genreColors[i % genreColors.length] }}
                 variants={flipIn}
                 onClick={() => setSelectedGenre(selectedGenre === g ? null : g)}
                 whileTap={{ scale: 0.95 }}
-                className={`bg-gradient-to-br ${genreColors[i % genreColors.length]} rounded-xl px-3 py-3 md:p-4 cursor-pointer transition-shadow border border-border/30 min-h-[48px] flex items-center ${selectedGenre === g ? "ring-2 ring-primary shadow-lg" : ""} md:hover:scale-105 active:scale-95`}
+                className="group flex items-center justify-between gap-2 px-4 h-16 rounded-xl text-black aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-4 aria-pressed:ring-offset-background"
               >
-                <span className="text-xs md:text-sm font-display font-bold text-foreground">{g}</span>
-              </motion.div>
+                <span className="truncate font-display font-bold">{g}</span>
+                <Disc3 aria-hidden className="shrink-0 size-6 transition-transform duration-500 group-hover:rotate-180" />
+              </motion.button>
             ))}
           </div>
           {selectedGenre && (
@@ -285,7 +279,7 @@ export default function Explore() {
                         onClick={() => usePlayerStore.getState().playSong(s, filteredByGenre)}
                       >
                         <div className="h-12 w-12 rounded-lg bg-secondary overflow-hidden flex-shrink-0">
-                          {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                          {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{s.title}</p>
@@ -296,7 +290,7 @@ export default function Explore() {
                     ))}
                   </div>
                   {/* Desktop grid */}
-                  <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                     {filteredByGenre.map((s) => <SongCardWithMenu key={s.id} song={s} allSongs={filteredByGenre} />)}
                   </div>
                 </>

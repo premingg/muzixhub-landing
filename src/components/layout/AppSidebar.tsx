@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
 import { motion } from "framer-motion";
-import { BrandLogo } from "@/components/layout/Navbar";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const links = [
   { to: "/home", label: "Home", icon: Home },
@@ -27,7 +27,7 @@ export function AppSidebar() {
   const { isAdmin } = useAuthStore();
 
   return (
-    <aside className="hidden md:flex w-[240px] flex-col bg-sidebar border-r border-sidebar-border h-full">
+    <aside className="hidden md:flex w-48 lg:w-56 flex-col bg-sidebar border-r border-sidebar-border h-full">
       <motion.div
         className="p-6"
         initial={{ opacity: 0, scale: 0.8 }}
@@ -40,20 +40,22 @@ export function AppSidebar() {
       </motion.div>
 
       <motion.nav
-        className="flex-1 px-3 space-y-1"
+        aria-label="Main navigation"
+        className="flex-1 overflow-y-auto pb-24 px-3 space-y-1.5"
         variants={sidebarContainer}
         initial="hidden"
         animate="show"
       >
+        <p className="px-3 pb-3 pt-4 text-[10px] font-bold uppercase text-muted-foreground tracking-[.2em]">Menu</p>
         {links.map((link) => (
           <motion.div key={link.to} variants={sidebarItem}>
             <NavLink
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+                  "flex items-center gap-3 px-3 py-3.5 rounded-xl text-sm font-semibold transition-colors",
                   isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    ? "bg-primary text-primary-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
                 )
               }
@@ -66,7 +68,7 @@ export function AppSidebar() {
                   <span>{link.label}</span>
                   {isActive && (
                     <motion.div
-                      className="ml-auto h-1.5 w-1.5 rounded-full bg-primary"
+                      className="ml-auto size-2 rounded-full bg-primary-foreground"
                       layoutId="sidebar-indicator"
                       transition={{ type: "spring", stiffness: 350, damping: 25 }}
                     />
@@ -83,7 +85,7 @@ export function AppSidebar() {
               to="/admin/dashboard"
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors mt-4",
+                  "flex items-center gap-3 px-3 py-3.5 rounded-xl text-sm font-semibold transition-colors mt-4",
                   isActive
                     ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-primary hover:bg-sidebar-accent/50"

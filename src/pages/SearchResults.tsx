@@ -119,16 +119,18 @@ export default function SearchResults() {
   return (
     <PageTransition>
       <div className="p-4 md:p-6 space-y-6">
-        <form onSubmit={handleSubmit}>
+        <h1 className="text-4xl font-bold">Search<span className="text-primary">.</span></h1>
+        <form role="search" onSubmit={handleSubmit}>
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <input
               type="text"
-              value={inputValue}
+              aria-label="Find songs, artists and albums"
+                value={inputValue}
               onChange={(e) => handleInputChange(e.target.value)}
               placeholder="Search songs, artists, albums..."
               autoFocus
-              className="w-full bg-secondary rounded-full pl-12 pr-10 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
+              className="w-full bg-card border border-border rounded-2xl pl-12 pr-10 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
             />
             {inputValue && (
               <button type="button" onClick={() => { setInputValue(""); setSearchParams({}); }} className="absolute right-4 top-1/2 -translate-y-1/2">

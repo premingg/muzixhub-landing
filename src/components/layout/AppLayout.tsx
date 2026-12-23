@@ -14,7 +14,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   useKeyboardControls();
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh overflow-hidden pt-[env(safe-area-inset-top)]">
       {/* Desktop sidebar — hidden on mobile */}
       <div className="hidden md:block">
         <AppSidebar />
@@ -22,9 +22,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar />
-        <main className="flex-1 overflow-y-auto pb-36 md:pb-24 scrollbar-hide">
+        <main className="flex-1 overflow-y-auto pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">
           <AnimatePresence mode="wait">
             <motion.div
+              className="mx-auto max-w-[1680px]"
               key={location.pathname}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}

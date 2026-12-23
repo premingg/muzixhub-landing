@@ -62,7 +62,7 @@ const saveListenedDuration = async () => {
   if (currentPlayRecordId && accumulatedSeconds > 0) {
     await supabase
       .from('recently_played')
-      .update({ listened_duration: accumulatedSeconds } as any)
+      .update({ listened_duration: accumulatedSeconds })
       .eq('id', currentPlayRecordId);
     updateListeningMinutes(accumulatedSeconds).catch(() => {});
   }
@@ -93,12 +93,12 @@ const updateListeningActivity = async (songId: string) => {
     if (existing) {
       await supabase
         .from("user_listening_activity")
-        .update({ songs_played: (existing as any).songs_played + 1 } as any)
-        .eq("id", (existing as any).id);
+        .update({ songs_played: existing.songs_played + 1 })
+        .eq("id", existing.id);
     } else {
       await supabase.from("user_listening_activity").insert({
         user_id: user.id, date: today, minutes_listened: 0, songs_played: 1,
-      } as any);
+      });
     }
   } catch (e) { /* silent */ }
 };
@@ -120,8 +120,8 @@ const updateListeningMinutes = async (seconds: number) => {
     if (existing) {
       await supabase
         .from("user_listening_activity")
-        .update({ minutes_listened: (existing as any).minutes_listened + minutes } as any)
-        .eq("id", (existing as any).id);
+        .update({ minutes_listened: existing.minutes_listened + minutes })
+        .eq("id", existing.id);
     }
   } catch (e) { /* silent */ }
 };
@@ -151,7 +151,7 @@ const trackPlay = async (songId: string) => {
 };
 
 function resolveAudioSrc(song: Song): string | null {
-  return getAudioUrl(song as any);
+  return getAudioUrl(song);
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
@@ -208,7 +208,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     try {
       localStorage.setItem('muzixhub_last_song', JSON.stringify(song));
       if (queue) localStorage.setItem('muzixhub_last_queue', JSON.stringify(queue));
-    } catch {}
+    } catch { /* Playback can continue without local persistence. */ }
 
     trackPlay(song.id);
   },
@@ -420,7 +420,7 @@ if (typeof window !== 'undefined') {
     if (state.currentSong) {
       try {
         localStorage.setItem('muzixhub_last_progress', String(state.progress));
-      } catch {}
+      } catch { /* Playback can continue without local persistence. */ }
     }
   });
 
@@ -464,6 +464,6 @@ if (typeof window !== 'undefined') {
           isPlaying: false,
           progress: savedProgress,
         });
-    } catch {}
+    } catch { /* Playback can continue without local persistence. */ }
   }, 100);
 }

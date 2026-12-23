@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ const GENRES = ["Pop", "Hip Hop", "R&B", "Electronic", "Rock", "Jazz", "Classica
 type Song = Tables<"songs">;
 
 function SongCoverCell({ song }: { song: Song }) {
-  const coverUrl = useSongCover(song as any);
+  const coverUrl = useSongCover(song);
   return (
     <div className="h-10 w-10 rounded-lg bg-secondary overflow-hidden flex-shrink-0">
       {coverUrl ? (
@@ -101,7 +102,7 @@ export default function AdminSongs() {
     setSaving(true);
 
     try {
-      const updateData: Record<string, any> = {
+      const updateData: Partial<Song> = {
         title: editForm.title,
         artist: editForm.artist,
         album: editForm.album || null,
@@ -129,8 +130,8 @@ export default function AdminSongs() {
       toast.success("Song updated");
       setEditSong(null);
       fetchSongs();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -142,7 +143,7 @@ export default function AdminSongs() {
       setPlayingId(null);
     } else {
       if (audioRef.current) audioRef.current.pause();
-      const src = await getAudioBlobUrl(song as any);
+      const src = await getAudioBlobUrl(song);
       if (!src) return;
       const audio = new Audio(src);
       audio.play();
@@ -173,24 +174,25 @@ export default function AdminSongs() {
       ) : (
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
+            <table className="w-full max-sm:block sm:table-fixed">
+              <thead className="max-sm:sr-only">
                 <tr className="border-b border-border">
                   <th className="text-left text-xs text-muted-foreground font-medium px-4 py-3">Song</th>
                   <th className="text-left text-xs text-muted-foreground font-medium px-4 py-3 hidden sm:table-cell">Genre</th>
                   <th className="text-left text-xs text-muted-foreground font-medium px-4 py-3 hidden md:table-cell">Plays</th>
-                  <th className="text-right text-xs text-muted-foreground font-medium px-4 py-3">Actions</th>
+                  <th className="w-40 text-right text-xs text-muted-foreground font-medium px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-sm:block">
                 {songs.map((song) => (
-                  <tr key={song.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-                    <td className="px-4 py-3">
+                  <tr key={song.id} className="max-sm:block border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
+                    <td className="max-sm:block px-4 py-3 max-sm:last:pt-0">
                       <div className="flex items-center gap-3">
                         <SongCoverCell song={song} />
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
                           <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
+                          <p className="text-xs text-muted-foreground sm:hidden truncate">{song.genre} · {song.plays ?? 0} plays</p>
                         </div>
                       </div>
                     </td>
@@ -200,17 +202,17 @@ export default function AdminSongs() {
                     <td className="px-4 py-3 hidden md:table-cell">
                       <span className="text-xs text-muted-foreground">{song.plays}</span>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2 justify-end">
+                    <td className="max-sm:block px-4 py-3 max-sm:last:pt-0">
+                      <div className="flex items-center justify-end [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-secondary/60 gap-1">
                         {(song.audio_url || song.telegram_file_id) && (
-                          <button onClick={() => togglePlay(song)} className="text-muted-foreground hover:text-foreground transition-colors">
+                          <button aria-label={(playingId === song.id ? "Pause " : "Preview ") + song.title} onClick={() => togglePlay(song)} className="text-muted-foreground hover:text-foreground transition-colors">
                             {playingId === song.id ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                           </button>
                         )}
-                        <button onClick={() => openEdit(song)} className="text-muted-foreground hover:text-foreground transition-colors">
+                        <button aria-label={"Edit " + song.title} onClick={() => openEdit(song)} className="text-muted-foreground hover:text-foreground transition-colors">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setDeleteConfirm({ id: song.id, title: song.title })} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <button aria-label={"Delete " + song.title} onClick={() => setDeleteConfirm({ id: song.id, title: song.title })} className="text-muted-foreground hover:text-destructive transition-colors">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -226,10 +228,10 @@ export default function AdminSongs() {
       {/* Edit Modal */}
       {editSong && (
         <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+          <div className="bg-card rounded-2xl border border-border w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-display font-bold text-foreground">Edit Song</h2>
-              <button onClick={() => setEditSong(null)} className="text-muted-foreground hover:text-foreground">
+              <button aria-label="Close song editor" onClick={() => setEditSong(null)} className="grid size-11 place-items-center text-muted-foreground hover:text-foreground">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -247,14 +249,14 @@ export default function AdminSongs() {
                   <Image className="h-6 w-6 text-muted-foreground" />
                 )}
               </button>
-              <div className="flex-1 space-y-2">
+              <div className="min-w-0 flex-1 space-y-2">
                 <button
                   type="button"
                   onClick={() => audioInputRef.current?.click()}
                   className="w-full bg-secondary rounded-lg px-3 py-2 text-xs text-muted-foreground hover:text-foreground border border-dashed border-border hover:border-primary/50 transition-colors flex items-center gap-2"
                 >
                   <Music className="h-4 w-4" />
-                  {newAudio ? newAudio.name : "Replace audio file"}
+                  <span className="truncate">{newAudio ? newAudio.name : "Replace audio file"}</span>
                 </button>
               </div>
               <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => {
@@ -267,7 +269,7 @@ export default function AdminSongs() {
               }} />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-medium text-foreground mb-1 block">Title</label>
                 <input value={editForm.title} onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}

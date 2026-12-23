@@ -1,5 +1,5 @@
 import { ReactNode, useEffect } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuthStore } from '@/store/authStore';
 
@@ -7,33 +7,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { setUser, setLoading, fetchProfile, checkAdmin } = useAuthStore();
 
   useEffect(() => {
+    // Supabase sends INITIAL_SESSION after restoring a persisted session.
+    let pending: ReturnType<typeof setTimeout> | undefined;
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      (_event, session) => {
         const user = session?.user ?? null;
+        clearTimeout(pending);
         setUser(user);
+        setLoading(false);
         if (user) {
-          setTimeout(() => {
-            fetchProfile(user.id);
-            checkAdmin(user.id);
+          // Keep database calls outside the auth callback's lock.
+          pending = setTimeout(() => {
+            void fetchProfile(user.id);
+            void checkAdmin(user.id).catch(() => {
+              // The store denies access when verification fails.
+            });
           }, 0);
         }
-        setLoading(false);
       }
     );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const user = session?.user ?? null;
-      setUser(user);
-      if (user) {
-        setTimeout(() => {
-          fetchProfile(user.id);
-          checkAdmin(user.id);
-        }, 0);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      clearTimeout(pending);
+      subscription.unsubscribe();
+    };
   }, [setUser, setLoading, fetchProfile, checkAdmin]);
 
   return <>{children}</>;
@@ -45,7 +41,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <div role="status" aria-label="Checking your session" className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -55,12 +51,12 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 }
 
 export function AdminRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isAdmin, isLoading } = useAuthStore();
+  const { isAuthenticated, isAdmin, rolePending, isLoading } = useAuthStore();
 
-  if (isLoading) {
+  if (isLoading || rolePending) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <div role="status" aria-label="Checking your session" className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
       </div>
     );
   }

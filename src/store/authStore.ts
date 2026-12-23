@@ -16,6 +16,7 @@ interface AuthState {
   profile: Profile | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  rolePending: boolean;
   isLoading: boolean;
   setUser: (user: SupabaseUser | null) => void;
   setProfile: (profile: Profile | null) => void;
@@ -25,14 +26,19 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   profile: null,
   isAuthenticated: false,
   isAdmin: false,
+  rolePending: false,
   isLoading: true,
 
-  setUser: (user) => set({ user, isAuthenticated: !!user }),
+  setUser: (user) => set((state) => ({
+    user,
+    isAuthenticated: !!user,
+    ...(state.user?.id !== user?.id && { profile: null, isAdmin: false, rolePending: !!user }),
+  })),
   setProfile: (profile) => set({ profile }),
   setLoading: (isLoading) => set({ isLoading }),
 
@@ -42,19 +48,24 @@ export const useAuthStore = create<AuthState>((set) => ({
       .select('*')
       .eq('user_id', userId)
       .single();
-    if (data) set({ profile: data as Profile });
+    if (data && get().user?.id === userId) set({ profile: data as Profile });
   },
 
   checkAdmin: async (userId: string) => {
-    const { data } = await supabase.rpc('has_role', {
-      _user_id: userId,
-      _role: 'admin',
-    });
-    set({ isAdmin: !!data });
+    let allowed = false;
+    try {
+      const { data, error } = await supabase.rpc('has_role', {
+        _user_id: userId,
+        _role: 'admin',
+      });
+      allowed = !error && data === true;
+    } finally {
+      if (get().user?.id === userId) set({ isAdmin: allowed, rolePending: false });
+    }
   },
 
   logout: async () => {
     await supabase.auth.signOut();
-    set({ user: null, profile: null, isAuthenticated: false, isAdmin: false });
+    set({ user: null, profile: null, isAuthenticated: false, isAdmin: false, rolePending: false });
   },
 }));

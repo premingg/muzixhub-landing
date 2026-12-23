@@ -59,7 +59,7 @@ export default function MoodPlaylist() {
         .eq("mood_id", moodId);
 
       if (songMoods) {
-        setSongs(songMoods.map((sm: any) => sm.songs).filter(Boolean) as Song[]);
+        setSongs(songMoods.map((sm) => sm.songs).filter(Boolean) as Song[]);
       }
 
       setLoading(false);
@@ -78,16 +78,16 @@ export default function MoodPlaylist() {
           className={`bg-gradient-to-br ${gradient} rounded-2xl p-6 md:p-8 border border-border/30`}
         >
           <motion.button
-            onClick={() => navigate(-1)}
-            className="text-muted-foreground hover:text-foreground transition-colors mb-4"
+            aria-label="Go back" onClick={() => navigate(-1)}
+            className="grid place-items-center size-11 rounded-full bg-background/50 text-foreground transition-colors mb-4"
             whileHover={{ x: -4 }}
           >
             <ArrowLeft className="h-5 w-5" />
           </motion.button>
           <div className="flex items-center gap-4">
-            <span className="text-5xl">{mood?.emoji}</span>
+            <motion.span initial={{ rotate: -15, scale: 0.75 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", damping: 12 }} className="grid shrink-0 size-16 place-items-center rounded-full bg-black/40 text-4xl">{mood?.emoji}</motion.span>
             <div>
-              <h1 className="text-3xl font-display font-bold text-foreground">{mood?.name}</h1>
+              <h1 className="text-3xl md:text-5xl break-words font-display font-bold text-foreground">{mood?.name}</h1>
               <p className="text-muted-foreground text-sm mt-1">{songs.length} songs</p>
             </div>
           </div>

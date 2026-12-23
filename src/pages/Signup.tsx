@@ -1,9 +1,9 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, User, Loader2, Camera } from "lucide-react";
 import { toast } from "sonner";
-import { BrandLogo } from "@/components/layout/Navbar";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { useAuthStore } from "@/store/authStore";
 
 export default function Signup() {
@@ -15,6 +15,10 @@ export default function Signup() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (avatarPreview) return () => URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -79,19 +83,12 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="text-3xl">
-            <BrandLogo className="text-3xl" />
-          </h1>
-          <p className="mt-2 text-muted-foreground">Create your account and start listening.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-card rounded-2xl p-6 space-y-5 border border-border">
+    <AuthShell title="Join MuzixHub">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="flex justify-center">
             <button
               type="button"
+              aria-label="Choose profile photo"
               onClick={() => fileRef.current?.click()}
               className="relative h-20 w-20 rounded-full bg-secondary flex items-center justify-center overflow-hidden border-2 border-border hover:border-primary/50 transition-colors"
             >
@@ -105,11 +102,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Username</label>
+            <label htmlFor="username" className="text-sm font-medium text-foreground mb-1.5 block">Username</label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="text"
+                id="username" autoComplete="username" type="text"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -120,11 +117,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="email"
+                id="email" autoComplete="email" type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -135,13 +132,14 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="password"
                 required
                 minLength={6}
+                id="password" autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -164,7 +162,6 @@ export default function Signup() {
             <Link to="/login" className="text-primary hover:underline">Sign in</Link>
           </p>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

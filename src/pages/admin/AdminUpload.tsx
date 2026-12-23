@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
@@ -123,19 +124,19 @@ export default function AdminUpload() {
         cover_telegram_file_id: coverTelegramFileId,
         duration: audioDuration || null,
         uploaded_by: user.id,
-      } as any).select("id").single();
+      }).select("id").single();
 
       if (dbError) throw dbError;
 
       if (selectedMoods.length > 0 && songData) {
         const moodRows = selectedMoods.map((moodId) => ({ song_id: songData.id, mood_id: moodId }));
-        await supabase.from("song_moods").insert(moodRows as any);
+        await supabase.from("song_moods").insert(moodRows);
       }
 
       toast.success("Song uploaded via Telegram successfully!");
       navigate("/admin/songs");
-    } catch (err: any) {
-      toast.error(err.message || "Upload failed");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed"));
     } finally {
       setLoading(false);
       setUploadProgress("");
@@ -147,11 +148,11 @@ export default function AdminUpload() {
       <h1 className="text-2xl font-display font-bold text-foreground mb-6">Upload Song</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Cover Image</label>
-            <button type="button" onClick={() => coverRef.current?.click()} className="w-full aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
-              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Click to upload</span></>}
+            <button type="button" onClick={() => coverRef.current?.click()} className="w-full aspect-square rounded-xl bg-primary/5 border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
+              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Choose cover</span></>}
             </button>
             <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
           </div>
@@ -159,7 +160,7 @@ export default function AdminUpload() {
             <label className="text-sm font-medium text-foreground mb-1.5 block">Audio File *</label>
             <button type="button" onClick={() => audioRef.current?.click()} className="w-full aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2">
               <Music className="h-8 w-8 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">{audioFile ? audioFile.name : "Click to upload"}</span>
+              <span className="max-w-full truncate px-2 text-xs text-muted-foreground">{audioFile ? audioFile.name : "Choose audio"}</span>
             </button>
             <input ref={audioRef} type="file" accept="audio/*" className="hidden" onChange={handleAudioChange} />
           </div>
@@ -172,7 +173,10 @@ export default function AdminUpload() {
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Artist *</label>
-            <div className="relative">
+            <div className="relative"
+              onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setArtistDropdownOpen(false); }}
+              onKeyDown={(event) => { if (event.key === "Escape") setArtistDropdownOpen(false); }}
+            >
               <input type="text" required value={form.artist} onChange={(e) => { updateForm("artist", e.target.value); setArtistSearch(e.target.value); setArtistDropdownOpen(true); }} onFocus={() => setArtistDropdownOpen(true)} className="w-full bg-secondary rounded-lg px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50" placeholder="Search or select artist" />
               {artistDropdownOpen && (
                 <div className="absolute z-20 mt-1 w-full bg-card border border-border rounded-lg shadow-lg py-1 max-h-48 overflow-y-auto">

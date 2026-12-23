@@ -104,6 +104,7 @@ export function FullPlayer() {
             onPointerDown={onPanelPointerDown}
             onPointerMove={onPanelPointerMove}
             onPointerUp={onPanelPointerUp}
+            onPointerCancel={() => { isDraggingPanel.current = false; setDragY(0); }}
           >
             <div className="absolute inset-0 z-0">
               {coverUrl ? (
@@ -111,27 +112,27 @@ export function FullPlayer() {
               ) : (
                 <div className="h-full w-full gradient-primary opacity-60" />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/60" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/65" />
             </div>
 
             <div className="relative z-10 flex items-center justify-between p-4">
-              <motion.button whileTap={{ scale: 0.88 }} onClick={toggleFullPlayer} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/70 active:text-white">
+              <motion.button whileTap={{ scale: 0.88 }} aria-label="Collapse player" onClick={toggleFullPlayer} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/70 active:text-white">
                 <ChevronDown className="h-6 w-6" />
               </motion.button>
               <span className="text-[10px] font-medium text-white/50 uppercase tracking-[0.2em]">Now Playing</span>
-              <motion.button whileTap={{ scale: 0.88 }} onClick={toggleQueue} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/70 active:text-white">
+              <motion.button whileTap={{ scale: 0.88 }} aria-label="Open queue" onClick={toggleQueue} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/70 active:text-white">
                 <LayoutList className="h-5 w-5" />
               </motion.button>
             </div>
 
             <div className="flex-1" />
 
-            <div className="relative z-10 px-8 pb-10">
+            <div className="relative z-10 px-4 sm:px-8 pb-6">
               <div className="mb-5">
                 <div className="flex items-center justify-between">
                   <div className="min-w-0 flex-1">
                     <h2 className="text-2xl font-bold text-white truncate">{currentSong?.title || "No song"}</h2>
-                    <p className="text-white/60 mt-0.5 text-sm cursor-pointer active:text-primary" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists) : ""}</p>
+                    <p className="text-white/60 mt-0.5 text-sm cursor-pointer active:text-primary" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, currentSong.featuring_artists) : ""}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     {currentSong && (
@@ -165,25 +166,25 @@ export function FullPlayer() {
                   />
                 </div>
                 <div className="flex justify-between mt-1.5">
-                  <span className="text-[11px] text-white/40 font-mono tabular-nums">{formatTime(progress)}</span>
-                  <span className="text-[11px] text-white/40 font-mono tabular-nums">{formatTime(duration)}</span>
+                  <span className="text-[11px] text-white/70 font-mono tabular-nums">{formatTime(progress)}</span>
+                  <span className="text-[11px] text-white/70 font-mono tabular-nums">{formatTime(duration)}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleShuffle} className={`min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors duration-200 ${shuffle ? "text-primary" : "text-white/50"}`}>
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle} className={`min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors duration-200 ${shuffle ? "text-primary" : "text-white/50"}`}>
                   <Shuffle className="h-5 w-5" />
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={prevSong} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white active:text-primary">
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Previous song" onClick={prevSong} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white active:text-primary">
                   <SkipBack className="h-7 w-7" fill="currentColor" />
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.88 }} onClick={togglePlay} className="h-16 w-16 rounded-full gradient-primary flex items-center justify-center" style={{ boxShadow: "0 0 30px hsl(var(--primary) / 0.4)" }}>
+                <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.88 }} aria-label={isPlaying ? "Pause" : "Play"} onClick={togglePlay} className="h-16 w-16 rounded-full gradient-primary flex items-center justify-center" style={{ boxShadow: "0 0 30px hsl(var(--primary) / 0.4)" }}>
                   {isPlaying ? <Pause className="h-7 w-7 text-primary-foreground" fill="currentColor" /> : <Play className="h-7 w-7 text-primary-foreground ml-1" fill="currentColor" />}
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={nextSong} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white active:text-primary">
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Next song" onClick={nextSong} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white active:text-primary">
                   <SkipForward className="h-7 w-7" fill="currentColor" />
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleRepeat} className={`min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors duration-200 ${repeat !== "off" ? "text-primary" : "text-white/50"}`}>
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label={"Repeat " + repeat} onClick={toggleRepeat} className={`min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors duration-200 ${repeat !== "off" ? "text-primary" : "text-white/50"}`}>
                   {repeat === "one" ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}
                 </motion.button>
               </div>
@@ -194,11 +195,11 @@ export function FullPlayer() {
           <div className="hidden md:flex relative z-10 flex-col h-full items-center justify-center">
             <div className="w-full max-w-lg bg-[#0D0D0D] rounded-3xl p-8 flex flex-col items-center" style={{ border: "2px solid hsl(var(--primary))", boxShadow: "0 0 40px hsl(var(--primary) / 0.15)" }}>
               <div className="w-full flex items-center justify-between mb-6">
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleFullPlayer} className="text-white/50 hover:text-white transition-colors">
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Collapse player" onClick={toggleFullPlayer} className="text-white/50 hover:text-white transition-colors">
                   <ChevronDown className="h-5 w-5" />
                 </motion.button>
-                <span className="text-[10px] font-medium text-white/40 uppercase tracking-[0.2em]">Now Playing</span>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleQueue} className="text-white/50 hover:text-white transition-colors">
+                <span className="text-[10px] font-medium text-white/70 uppercase tracking-[0.2em]">Now Playing</span>
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Open queue" onClick={toggleQueue} className="text-white/50 hover:text-white transition-colors">
                   <LayoutList className="h-5 w-5" />
                 </motion.button>
               </div>
@@ -210,7 +211,7 @@ export function FullPlayer() {
               <div className="w-full flex items-center justify-between mb-5">
                 <div className="min-w-0 flex-1">
                   <h2 className="text-lg font-bold text-white truncate">{currentSong?.title || "No song"}</h2>
-                  <p className="text-white/50 text-sm cursor-pointer hover:text-primary transition-colors" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists) : ""}</p>
+                  <p className="text-white/50 text-sm cursor-pointer hover:text-primary transition-colors" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, currentSong.featuring_artists) : ""}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   {currentSong && (
@@ -246,25 +247,25 @@ export function FullPlayer() {
               </div>
 
               <div className="w-full flex items-center justify-between px-4 mb-5">
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleShuffle} className={`p-2 transition-colors duration-200 ${shuffle ? "text-primary" : "text-white/40 hover:text-white"}`}>
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle} className={`p-2 transition-colors duration-200 ${shuffle ? "text-primary" : "text-white/70 hover:text-white"}`}>
                   <Shuffle className="h-5 w-5" />
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={prevSong} className="p-2 text-white/80 hover:text-white transition-colors">
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Previous song" onClick={prevSong} className="p-2 text-white/80 hover:text-white transition-colors">
                   <SkipBack className="h-6 w-6" fill="currentColor" />
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.88 }} onClick={togglePlay} className="h-14 w-14 rounded-full gradient-primary flex items-center justify-center" style={{ boxShadow: "0 0 25px hsl(var(--primary) / 0.4)" }}>
+                <motion.button whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.88 }} aria-label={isPlaying ? "Pause" : "Play"} onClick={togglePlay} className="h-14 w-14 rounded-full gradient-primary flex items-center justify-center" style={{ boxShadow: "0 0 25px hsl(var(--primary) / 0.4)" }}>
                   {isPlaying ? <Pause className="h-6 w-6 text-primary-foreground" fill="currentColor" /> : <Play className="h-6 w-6 text-primary-foreground ml-0.5" fill="currentColor" />}
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={nextSong} className="p-2 text-white/80 hover:text-white transition-colors">
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label="Next song" onClick={nextSong} className="p-2 text-white/80 hover:text-white transition-colors">
                   <SkipForward className="h-6 w-6" fill="currentColor" />
                 </motion.button>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleRepeat} className={`p-2 transition-colors duration-200 ${repeat !== "off" ? "text-primary" : "text-white/40 hover:text-white"}`}>
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label={"Repeat " + repeat} onClick={toggleRepeat} className={`p-2 transition-colors duration-200 ${repeat !== "off" ? "text-primary" : "text-white/70 hover:text-white"}`}>
                   {repeat === "one" ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}
                 </motion.button>
               </div>
 
               <div className="w-full flex items-center gap-3" data-slider>
-                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={() => setVolume(volume === 0 ? 0.7 : 0)} className="text-white/40 hover:text-white transition-colors">
+                <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={() => setVolume(volume === 0 ? 0.7 : 0)} className="text-white/70 hover:text-white transition-colors">
                   <VolumeIcon className="h-4 w-4" />
                 </motion.button>
                 <div

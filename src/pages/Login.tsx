@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Loader2, Shield, User } from "lucide-react";
 import { toast } from "sonner";
-import { BrandLogo } from "@/components/layout/Navbar";
+import { AuthShell } from "@/components/auth/AuthShell";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -48,26 +48,18 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl md:text-3xl">
-            <BrandLogo className="text-4xl md:text-3xl" />
-          </h1>
-          <p className="mt-2 text-muted-foreground">Welcome back! Sign in to continue.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-card rounded-3xl p-6 md:p-6 space-y-5 border border-border/50">
+    <AuthShell title="Welcome back">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-sm font-medium text-foreground mb-2 block">I am a</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div role="group" aria-label="Account type" className="grid grid-cols-2 gap-1 p-1 bg-card border border-border rounded-full">
               <button
                 type="button"
+                aria-pressed={role === "user"}
                 onClick={() => setRole("user")}
-                className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium transition-all border min-h-[48px] ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-full text-sm font-bold transition-colors min-h-11 ${
                   role === "user"
-                    ? "gradient-primary text-primary-foreground border-transparent glow-shadow"
-                    : "bg-secondary text-muted-foreground border-border active:border-primary/30"
+                    ? "bg-secondary text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <User className="h-4 w-4" />
@@ -75,11 +67,12 @@ export default function Login() {
               </button>
               <button
                 type="button"
+                aria-pressed={role === "admin"}
                 onClick={() => setRole("admin")}
-                className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium transition-all border min-h-[48px] ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-full text-sm font-bold transition-colors min-h-11 ${
                   role === "admin"
-                    ? "gradient-primary text-primary-foreground border-transparent glow-shadow"
-                    : "bg-secondary text-muted-foreground border-border active:border-primary/30"
+                    ? "bg-secondary text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Shield className="h-4 w-4" />
@@ -89,11 +82,11 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="email"
+                id="email" autoComplete="email" type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -104,12 +97,13 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type={showPassword ? "text" : "password"}
                 required
+                id="password" autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -117,6 +111,7 @@ export default function Login() {
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground active:text-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
@@ -131,7 +126,8 @@ export default function Login() {
             className="w-full gradient-primary text-primary-foreground font-medium py-3 rounded-xl active:opacity-80 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 min-h-[48px]"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {loading ? "Signing in..." : `Sign in as ${role === "admin" ? "Admin" : "User"}`}
+            {loading ? "Signing in..." : role === "admin" ? "Sign in as admin" : "Sign in"}
+            {!loading && <ArrowRight className="size-5" />}
           </button>
 
           <p className="text-center text-sm text-muted-foreground">
@@ -139,7 +135,6 @@ export default function Login() {
             <Link to="/signup" className="text-primary active:underline">Sign up</Link>
           </p>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
