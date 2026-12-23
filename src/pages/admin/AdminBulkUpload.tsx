@@ -269,8 +269,8 @@ export default function AdminBulkUpload() {
           )}
 
           <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary/60">
+            <table className="w-full text-sm max-lg:block">
+              <thead className="bg-secondary/60 max-lg:sr-only">
                 <tr className="text-left">
                   <th className="px-3 py-2 w-10"></th>
                   <th className="px-3 py-2 font-medium text-muted-foreground">Title</th>
@@ -280,9 +280,9 @@ export default function AdminBulkUpload() {
                   <th className="px-3 py-2 w-10"></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-lg:block">
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-border align-top">
+                  <tr key={r.id} className="border-t border-border align-top max-lg:block max-lg:py-3 max-lg:relative max-lg:[&>td]:block max-lg:[&>td]:min-w-0 max-lg:[&>td:last-child]:absolute max-lg:[&>td:last-child]:top-0 max-lg:[&>td:last-child]:right-0">
                     <td className="px-3 py-2">
                       {r.status === "pending" && <Clock className="h-4 w-4 text-muted-foreground" />}
                       {r.status === "uploading" && <Loader2 className="h-4 w-4 text-primary animate-spin" />}
@@ -293,9 +293,10 @@ export default function AdminBulkUpload() {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 min-w-[180px]">
+                    <td className="px-3 py-2 lg:min-w-[180px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Title</span>
                       <input
-                        value={r.title}
+                        aria-label="title" value={r.title}
                         onChange={(e) => updateRow(r.id, { title: e.target.value })}
                         disabled={isUploading}
                         className="w-full bg-secondary rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -304,24 +305,27 @@ export default function AdminBulkUpload() {
                         <Music className="h-3 w-3 inline mr-1" />{r.file.name}
                       </p>
                     </td>
-                    <td className="px-3 py-2 min-w-[150px]">
+                    <td className="px-3 py-2 lg:min-w-[150px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Main artist</span>
                       <input
-                        value={r.artist}
+                        aria-label="artist" value={r.artist}
                         onChange={(e) => updateRow(r.id, { artist: e.target.value })}
                         disabled={isUploading}
                         className="w-full bg-secondary rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
                       />
                     </td>
-                    <td className="px-3 py-2 min-w-[220px]">
+                    <td className="px-3 py-2 lg:min-w-[220px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Featuring</span>
                       <FeaturingArtistsInput
                         value={r.featuring}
                         onChange={(next) => updateRow(r.id, { featuring: next })}
                         placeholder="Add featured artist"
                       />
                     </td>
-                    <td className="px-3 py-2 min-w-[150px]">
+                    <td className="px-3 py-2 lg:min-w-[150px]">
+                      <span className="block mb-1 text-xs text-muted-foreground lg:hidden">Album</span>
                       <input
-                        value={r.album}
+                        aria-label="album" value={r.album}
                         onChange={(e) => updateRow(r.id, { album: e.target.value })}
                         disabled={isUploading}
                         className="w-full bg-secondary rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
