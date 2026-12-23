@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,19 +16,20 @@ import Signup from "./pages/Signup";
 import Playlists from "./pages/Playlists";
 import Pulse from "./pages/Pulse";
 import AlbumView from "./pages/AlbumView";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminUpload from "./pages/admin/AdminUpload";
-import AdminBulkUpload from "./pages/admin/AdminBulkUpload";
-import AdminSongs from "./pages/admin/AdminSongs";
-import AdminAlbums from "./pages/admin/AdminAlbums";
-import AdminAlbumUpload from "./pages/admin/AdminAlbumUpload";
-import AdminArtists from "./pages/admin/AdminArtists";
 import PublicSongPage from "./pages/PublicSongPage";
 import PublicPlaylistPage from "./pages/PublicPlaylistPage";
 import PublicArtistPage from "./pages/PublicArtistPage";
 import NotFound from "./pages/NotFound";
 import MoodPlaylist from "./pages/MoodPlaylist";
 import SearchResults from "./pages/SearchResults";
+
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminUpload = lazy(() => import("./pages/admin/AdminUpload"));
+const AdminBulkUpload = lazy(() => import("./pages/admin/AdminBulkUpload"));
+const AdminSongs = lazy(() => import("./pages/admin/AdminSongs"));
+const AdminAlbums = lazy(() => import("./pages/admin/AdminAlbums"));
+const AdminAlbumUpload = lazy(() => import("./pages/admin/AdminAlbumUpload"));
+const AdminArtists = lazy(() => import("./pages/admin/AdminArtists"));
 
 const queryClient = new QueryClient();
 
@@ -38,6 +40,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center text-primary">Loading MuzixHub…</div>}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
@@ -66,6 +69,7 @@ const App = () => (
             <Route path="/admin/artists" element={<AdminRoute><AdminLayout><AdminArtists /></AdminLayout></AdminRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
