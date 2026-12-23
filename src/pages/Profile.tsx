@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -100,7 +101,7 @@ export default function Profile() {
         .eq("user_id", user.id);
       
       if (activityData && activityData.length > 0) {
-        const total = (activityData as any[]).reduce((sum, a) => sum + (a.minutes_listened || 0), 0);
+        const total = (activityData).reduce((sum, a) => sum + (a.minutes_listened || 0), 0);
         setTotalMinutes(Math.round(total));
       }
 
@@ -190,8 +191,8 @@ export default function Profile() {
       if (updateError) throw updateError;
       await fetchProfile(user.id);
       toast.success("Profile picture updated!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to upload avatar");
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to upload avatar"));
     } finally {
       setUploadingAvatar(false);
     }
