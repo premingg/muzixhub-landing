@@ -404,8 +404,7 @@ export default function AdminAlbums() {
                     <p className="text-sm text-muted-foreground break-words">{selectedAlbum.artist}</p>
                   </div>
                   <button
-                    onClick={startEditAlbum}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="grid size-11 place-items-center text-muted-foreground hover:text-foreground" onClick={startEditAlbum}
                     title="Edit album"
                   >
                     <Pencil className="h-4 w-4" />
@@ -439,8 +438,9 @@ export default function AdminAlbums() {
                         <p className="text-xs text-muted-foreground truncate">{item.song?.artist}</p>
                       </div>
                       <button
-                        onClick={() => removeSongFromAlbum(item.id)}
-                        className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                        aria-label={"Remove " + item.song?.title}
+                        onClick={() => setDeleteConfirm({ type: "song", id: item.id, name: item.song?.title || "this song" })}
+                        className="size-11 shrink-0 grid place-items-center text-muted-foreground hover:text-destructive transition-all"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -603,8 +603,9 @@ export default function AdminAlbums() {
                         <span className="text-xs text-muted-foreground">Added</span>
                       ) : (
                         <button
+                          aria-label={"Add " + song.title}
                           onClick={() => addSongToAlbum(song)}
-                          className="h-7 w-7 rounded-full bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors"
+                          className="size-11 shrink-0 rounded-full bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
