@@ -1,3 +1,4 @@
+import { Sleeve } from "@/components/Sleeve";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -39,15 +40,15 @@ const popIn = { hidden: { opacity: 0, scale: 0.8, y: 15 }, show: { opacity: 1, s
 function SongCardWithMenu({ song, allSongs }: { song: Song; allSongs: Song[] }) {
   const navigate = useNavigate();
   return (
-    <motion.div variants={popIn} whileHover={{ y: -6, scale: 1.03 }} whileTap={{ scale: 0.97 }} className="group relative bg-card hover:bg-secondary/80 rounded-xl p-3 cursor-pointer" onClick={() => usePlayerStore.getState().playSong(song, allSongs)}>
-      <div className="relative aspect-square rounded-lg bg-secondary overflow-hidden mb-3">
-        {song.cover_image_url ? <CoverImg src={song.cover_image_url} alt={song.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30 group-hover:opacity-50 transition-opacity" />}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <motion.button whileHover={{ scale: 1.2 }} whileTap={{ scale: 0.85 }} className="h-9 w-9 rounded-full bg-black/10 flex items-center justify-center hover:bg-black/25 transition-colors opacity-80">
-            <Play className="h-4 w-4 text-white/30 ml-0.5" />
+    <motion.div variants={popIn} whileHover={{ y: -6, scale: 1.03 }} whileTap={{ scale: 0.97 }} className="group relative min-w-0 hover:bg-card rounded-2xl p-1.5 cursor-pointer" onClick={() => usePlayerStore.getState().playSong(song, allSongs)}>
+      <div className="relative aspect-square rounded-2xl bg-secondary overflow-hidden mb-3">
+        {song.cover_image_url ? <CoverImg src={song.cover_image_url} alt={song.title} className="h-full w-full object-cover" /> : <Sleeve seed={song.id} />}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+          <motion.button aria-label={"Play " + song.title} whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }} className="size-12 rounded-full bg-primary flex items-center justify-center shadow-lg">
+            <Play className="h-4 w-4 text-primary-foreground ml-0.5" />
           </motion.button>
         </div>
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
           <div className="h-7 w-7 rounded-full bg-secondary/90 backdrop-blur-sm flex items-center justify-center hover:bg-secondary transition-colors">
             <SongContextMenu song={song} />
           </div>
@@ -194,7 +195,7 @@ export default function Explore() {
                   onClick={() => usePlayerStore.getState().playSong(s, trendingSongs)}
                 >
                   <div className="size-32 rounded-2xl bg-secondary overflow-hidden mx-auto">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-2 text-center">{s.title}</p>
                   <p className="text-xs text-muted-foreground truncate text-center">{s.artist}</p>
@@ -225,7 +226,7 @@ export default function Explore() {
                   onClick={() => usePlayerStore.getState().playSong(s, newReleases)}
                 >
                   <div className="size-32 rounded-2xl bg-secondary overflow-hidden mx-auto">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-2 text-center">{s.title}</p>
                   <p className="text-xs text-muted-foreground truncate text-center">{s.artist}</p>
@@ -286,7 +287,7 @@ export default function Explore() {
                         onClick={() => usePlayerStore.getState().playSong(s, filteredByGenre)}
                       >
                         <div className="h-12 w-12 rounded-lg bg-secondary overflow-hidden flex-shrink-0">
-                          {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                          {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{s.title}</p>
