@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useListeningStreak } from "@/hooks/useListeningStreak";
 import { supabase } from "@/integrations/supabase/client";
-import { usePlayerStore, type Song } from "@/store/playerStore";
+import { CoverImg } from "@/components/CoverImg";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface SearchResult {
@@ -139,12 +139,12 @@ export function Navbar() {
             {results.map((r, i) => (
               <button
                 key={`${r.type}-${r.id}-${i}`}
-                onMouseDown={(e) => { e.preventDefault(); handleResultClick(r); }}
+                type="button" onClick={() => handleResultClick(r)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-secondary/80 active:bg-secondary transition-colors text-left min-h-[48px]"
               >
                 <div className={`h-9 w-9 ${r.type === "artist" ? "rounded-full" : "rounded-lg"} bg-secondary overflow-hidden flex-shrink-0`}>
                   {r.image_url ? (
-                    <img src={r.image_url} alt="" className="h-full w-full object-cover" />
+                    <CoverImg src={r.image_url} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center bg-primary/20">
                       {r.type === "artist" ? <User className="h-4 w-4 text-muted-foreground" /> :
@@ -162,7 +162,7 @@ export function Navbar() {
             ))}
             {searchQuery.trim() && (
               <button
-                onMouseDown={(e) => { e.preventDefault(); handleSubmit(e as any); }}
+                type="button" onClick={() => { navigate("/search?q=" + encodeURIComponent(searchQuery.trim())); setShowDropdown(false); }}
                 className="w-full px-3 py-2.5 text-sm text-primary hover:bg-secondary/60 transition-colors text-left border-t border-border/50"
               >
                 See all results for "{searchQuery.trim()}"
@@ -187,6 +187,8 @@ export function Navbar() {
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
               ref={mobileInputRef}
+              aria-label="Search music"
+              onKeyDown={(e) => { if (e.key === "Escape") setShowDropdown(false); }}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -195,7 +197,7 @@ export function Navbar() {
               className="w-full bg-secondary rounded-full pl-8 pr-8 py-1.5 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
             />
             {searchQuery && (
-              <button type="button" onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2">
+              <button type="button" aria-label="Clear search" onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2">
                 <X className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
             )}
@@ -210,6 +212,8 @@ export function Navbar() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
             <input
               ref={inputRef}
+              aria-label="Search music"
+              onKeyDown={(e) => { if (e.key === "Escape") setShowDropdown(false); }}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -218,7 +222,7 @@ export function Navbar() {
               className="bg-secondary border-none rounded-full pl-10 pr-10 py-2 text-sm w-[280px] lg:w-[360px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
             />
             {searchQuery && (
-              <button type="button" onClick={clearSearch} className="absolute right-3 top-1/2 -translate-y-1/2">
+              <button type="button" aria-label="Clear search" onClick={clearSearch} className="absolute right-3 top-1/2 -translate-y-1/2">
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             )}
