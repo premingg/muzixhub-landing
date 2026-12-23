@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
 
@@ -21,7 +21,7 @@ export function useListeningStreak() {
   });
   const [loading, setLoading] = useState(true);
 
-  const fetchStreak = async () => {
+  const fetchStreak = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase
       .from("listening_streaks")
@@ -55,11 +55,11 @@ export function useListeningStreak() {
       });
     }
     setLoading(false);
-  };
+  }, [user]);
 
   useEffect(() => {
     fetchStreak();
-  }, [user]);
+  }, [fetchStreak]);
 
   return { ...streak, loading, refetch: fetchStreak };
 }
