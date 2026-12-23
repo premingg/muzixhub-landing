@@ -538,6 +538,7 @@ export type Database = {
           description: string | null
           duration: number | null
           featured: boolean
+          featuring_artists: string[]
           genre: string | null
           id: string
           plays: number
@@ -555,6 +556,7 @@ export type Database = {
           description?: string | null
           duration?: number | null
           featured?: boolean
+          featuring_artists?: string[]
           genre?: string | null
           id?: string
           plays?: number
@@ -572,6 +574,7 @@ export type Database = {
           description?: string | null
           duration?: number | null
           featured?: boolean
+          featuring_artists?: string[]
           genre?: string | null
           id?: string
           plays?: number

@@ -132,7 +132,7 @@ export function FullPlayer() {
                 <div className="flex items-center justify-between">
                   <div className="min-w-0 flex-1">
                     <h2 className="text-2xl font-bold text-white truncate">{currentSong?.title || "No song"}</h2>
-                    <p className="text-white/60 mt-0.5 text-sm cursor-pointer active:text-primary" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists) : ""}</p>
+                    <p className="text-white/60 mt-0.5 text-sm cursor-pointer active:text-primary" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, currentSong.featuring_artists) : ""}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     {currentSong && (
@@ -211,7 +211,7 @@ export function FullPlayer() {
               <div className="w-full flex items-center justify-between mb-5">
                 <div className="min-w-0 flex-1">
                   <h2 className="text-lg font-bold text-white truncate">{currentSong?.title || "No song"}</h2>
-                  <p className="text-white/50 text-sm cursor-pointer hover:text-primary transition-colors" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists) : ""}</p>
+                  <p className="text-white/50 text-sm cursor-pointer hover:text-primary transition-colors" onClick={handleGoToArtist}>{currentSong ? formatArtistDisplay(currentSong.artist, currentSong.featuring_artists) : ""}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   {currentSong && (

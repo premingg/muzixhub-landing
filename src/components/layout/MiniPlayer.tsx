@@ -68,7 +68,7 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
           </div>
           <button className="flex-1 min-w-0 text-left" aria-label="Expand player" onClick={toggleFullPlayer}>
             <p className="text-sm font-medium text-foreground truncate">{currentSong.title}</p>
-            <p className="text-xs text-muted-foreground truncate">{formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists)}</p>
+            <p className="text-xs text-muted-foreground truncate">{formatArtistDisplay(currentSong.artist, currentSong.featuring_artists)}</p>
           </button>
           <div className="flex items-center gap-0.5">
             <button aria-label="Previous song" onClick={(e) => { e.stopPropagation(); prevSong(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground active:text-foreground">
@@ -115,7 +115,7 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
               className="text-xs text-muted-foreground truncate hover:text-primary hover:underline cursor-pointer"
               onClick={(e) => { e.stopPropagation(); if (currentSong.artist) navigate(`/artist/${encodeURIComponent(currentSong.artist)}`); }}
             >
-              {formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists)}
+              {formatArtistDisplay(currentSong.artist, currentSong.featuring_artists)}
             </p>
           </div>
           <motion.button
