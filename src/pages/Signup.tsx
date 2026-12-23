@@ -84,6 +84,7 @@ export default function Signup() {
           <div className="flex justify-center">
             <button
               type="button"
+              aria-label="Choose profile photo"
               onClick={() => fileRef.current?.click()}
               className="relative h-20 w-20 rounded-full bg-secondary flex items-center justify-center overflow-hidden border-2 border-border hover:border-primary/50 transition-colors"
             >
@@ -97,11 +98,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Username</label>
+            <label htmlFor="username" className="text-sm font-medium text-foreground mb-1.5 block">Username</label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="text"
+                id="username" autoComplete="username" type="text"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -112,11 +113,11 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="email"
+                id="email" autoComplete="email" type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -127,13 +128,14 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="password"
                 required
                 minLength={6}
+                id="password" autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
