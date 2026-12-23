@@ -55,9 +55,9 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 }
 
 export function AdminRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isAdmin, isLoading } = useAuthStore();
+  const { isAuthenticated, isAdmin, rolePending, isLoading } = useAuthStore();
 
-  if (isLoading) {
+  if (isLoading || rolePending) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
