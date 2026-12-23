@@ -1,0 +1,13 @@
+.release-header {
+  position: relative;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border-radius: 1.6rem;
+  background: linear-gradient(120deg, hsl(var(--accent) / .18), transparent 62%), hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  overflow-wrap: anywhere;
+}
+.release-header > div { max-width: 100%; min-width: 0; }
+.release-header h1 { font-size: clamp(1.8rem, 4vw, 3.7rem); line-height: 1; }
+.release-header p.uppercase { color: hsl(var(--primary)); font-weight: 700; letter-spacing: .16em; }
+.release-header img { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+@media (hover: hover) { .release-header:hover img { transform: scale(1.06); } }

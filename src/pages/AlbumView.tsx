@@ -125,8 +125,8 @@ export default function AlbumView() {
         <span className="text-sm">Back</span>
       </button>
 
-      <div className="flex items-end gap-6 mb-8">
-        <div className="h-40 w-40 md:h-52 md:w-52 rounded-xl bg-secondary overflow-hidden flex-shrink-0 shadow-lg">
+      <div className="release-header flex flex-col sm:flex-row items-center sm:items-end text-center sm:text-left gap-6 mb-8">
+        <div className="h-40 w-40 md:h-52 md:w-52 rounded-xl bg-secondary overflow-hidden flex-shrink-0 shadow-2xl -rotate-3">
           {coverImage ? (
             <CoverImg src={coverImage} alt={albumInfo?.name || decodedAlbum} className="h-full w-full object-cover" />
           ) : (
@@ -135,7 +135,7 @@ export default function AlbumView() {
         </div>
         <div className="min-w-0">
           <p className="text-xs uppercase text-muted-foreground tracking-wider mb-1">Album</p>
-          <h1 className="text-2xl md:text-4xl font-display font-bold text-foreground truncate">{albumInfo?.name || decodedAlbum}</h1>
+          <h1 className="text-2xl md:text-4xl font-display font-bold text-foreground">{albumInfo?.name || decodedAlbum}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {albumInfo?.artist || songs[0]?.artist} • {songs.length} song{songs.length !== 1 ? "s" : ""}
             {(() => {

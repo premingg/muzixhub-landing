@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import App from "./App.tsx";
 import "./index.css";
+import "./components/detail.css";
 
 // PWA: Prevent service worker registration in preview/iframe contexts
 const isInIframe = (() => {
