@@ -32,7 +32,7 @@ export function QueuePanel() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-background/60 backdrop-blur-sm z-[59]"
             onClick={toggleQueue}
           />
           <motion.div
@@ -40,11 +40,11 @@ export function QueuePanel() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 w-[340px] max-w-full bg-card border-l border-border z-50 flex flex-col"
+            className="fixed right-0 top-0 bottom-0 w-[390px] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] max-w-full bg-card border-l border-border z-[60] flex flex-col"
           >
             <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="font-display font-bold text-foreground">Queue</h3>
-              <button onClick={toggleQueue} className="text-muted-foreground hover:text-foreground transition-colors">
+              <h3 className="text-2xl font-display font-bold text-foreground">Queue <span className="text-primary">{queue.length}</span></h3>
+              <button aria-label="Close queue" onClick={toggleQueue} className="grid size-11 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -77,14 +77,14 @@ export function QueuePanel() {
                       <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
                     </div>
                     <button
-                      onClick={() => playSong(song, queue)}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={"Play " + song.title} onClick={() => playSong(song, queue)}
+                      className="grid size-11 shrink-0 place-items-center text-muted-foreground hover:text-foreground transition-colors"
                     >
                       <Play className="h-4 w-4" />
                     </button>
                     <button
-                      onClick={() => removeFromQueue(index)}
-                      className="text-muted-foreground hover:text-destructive transition-colors"
+                      aria-label={"Remove " + song.title} onClick={() => removeFromQueue(index)}
+                      className="grid size-11 shrink-0 place-items-center text-muted-foreground hover:text-destructive transition-colors"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
