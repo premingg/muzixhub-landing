@@ -248,6 +248,7 @@ export default function HomePage() {
             <div className="flex items-center justify-between mb-3 md:mb-4">
               <h2 className="text-lg md:text-xl font-display font-bold text-foreground">All Songs</h2>
               <button
+                aria-expanded={showArtistFilter}
                 onClick={() => setShowArtistFilter(!showArtistFilter)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors min-h-[36px] ${
                   selectedArtists.size > 0
@@ -289,7 +290,8 @@ export default function HomePage() {
                   {filteredArtistList.map((artist) => (
                     <button
                       key={artist}
-                      onClick={() => toggleArtist(artist)}
+                      aria-pressed={selectedArtists.has(artist)}
+                        onClick={() => toggleArtist(artist)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors min-h-[32px] ${
                         selectedArtists.has(artist)
                           ? "gradient-primary text-primary-foreground"
@@ -333,12 +335,12 @@ export default function HomePage() {
                 <motion.div key={s.id} variants={popIn} initial="hidden" animate="show" className="group relative min-w-0 hover:bg-card rounded-2xl p-1.5 cursor-pointer chroma-grid" onClick={() => usePlayerStore.getState().playSong(s, filteredSongs)}>
                   <div className="relative aspect-square rounded-2xl bg-secondary overflow-hidden mb-3">
                     {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <motion.button whileHover={{ scale: 1.2 }} whileTap={{ scale: 0.85 }} className="h-9 w-9 rounded-full bg-black/10 flex items-center justify-center hover:bg-black/25 transition-colors opacity-80">
-                        <Play className="h-4 w-4 text-white/30 ml-0.5" />
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+                      <motion.button aria-label={"Play " + s.title} whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }} className="size-12 rounded-full bg-primary flex items-center justify-center shadow-lg">
+                        <Play className="h-4 w-4 text-primary-foreground ml-0.5" />
                       </motion.button>
                     </div>
-                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute top-2 right-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                       <div className="h-7 w-7 rounded-full bg-secondary/90 backdrop-blur-sm flex items-center justify-center hover:bg-secondary transition-colors">
                         <SongContextMenu song={s} />
                       </div>
