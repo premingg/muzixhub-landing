@@ -16,7 +16,7 @@ it("does not start a song on render or hover and passes the selected queue on cl
   const songs = [{ id: "a" }, { id: "b" }] as Song[];
   const playSong = vi.fn();
   usePlayerStore.setState({ playSong });
-  render(<MemoryRouter><HomeFeature songs={songs} /></MemoryRouter>);
+  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><HomeFeature songs={songs} /></MemoryRouter>);
   const pick = screen.getByRole("button", { name: "Surprise me" });
   fireEvent.mouseOver(pick);
   expect(playSong).not.toHaveBeenCalled();
@@ -27,14 +27,14 @@ it("does not start a song on render or hover and passes the selected queue on cl
 });
 
 it("keeps Explore reachable when the catalogue is empty", () => {
-  render(<MemoryRouter><HomeFeature songs={[]} /></MemoryRouter>);
+  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><HomeFeature songs={[]} /></MemoryRouter>);
   expect(screen.queryByRole("button")).toBeNull();
   expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute("href", "/explore");
 });
 
 it("renders a single available album only once", () => {
   const album = { id: "123", name: "One", cover_image_url: null, songCount: 1 };
-  render(<MemoryRouter><AlbumCarousel3D albums={[album]} /></MemoryRouter>);
+  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AlbumCarousel3D albums={[album]} /></MemoryRouter>);
   expect(screen.getAllByRole("button")).toHaveLength(1);
   expect(screen.getByRole("button", { name: "Open One" })).toBeInTheDocument();
 });
