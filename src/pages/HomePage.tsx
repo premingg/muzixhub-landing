@@ -1,3 +1,4 @@
+import { Sleeve } from "@/components/Sleeve";
 import { HomeFeature } from "@/components/HomeFeature";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useMemo } from "react";
@@ -69,7 +70,7 @@ function SongListSkeleton({ count = 8 }: { count?: number }) {
 
 function SongGridSkeleton({ count = 12 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="bg-card rounded-xl p-3">
           <Skeleton className="aspect-square rounded-lg mb-3" />
@@ -193,7 +194,7 @@ export default function HomePage() {
               {recentSongs.map((s) => (
                 <button key={s.id} className="text-left snap-start flex-shrink-0 w-28 cursor-pointer active:scale-95 transition-transform" onClick={() => usePlayerStore.getState().playSong(s, recentSongs)}>
                   <div className="h-28 w-28 rounded-lg bg-secondary overflow-hidden">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-50" />}
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt="" className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-1.5">{s.title}</p>
                   <p className="text-[10px] text-muted-foreground truncate">{s.artist}</p>
@@ -204,7 +205,7 @@ export default function HomePage() {
               {recentSongs.map((s) => (
                 <motion.div key={s.id} variants={popIn} whileHover={{ y: -4, scale: 1.04 }} whileTap={{ scale: 0.96 }} className="flex items-center gap-2.5 bg-card border border-border hover:bg-secondary/80 rounded-2xl px-3 py-2 cursor-pointer transition-colors group flex-shrink-0 min-w-0" onClick={() => usePlayerStore.getState().playSong(s, recentSongs)}>
                   <div className="h-11 w-11 rounded bg-secondary overflow-hidden flex-shrink-0">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-50" />}
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt="" className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <div className="min-w-0 max-w-[140px]">
                     <p className="text-sm font-medium text-foreground truncate">{s.title}</p>
@@ -309,7 +310,7 @@ export default function HomePage() {
               {filteredSongs.map((s) => (
                 <div key={s.id} className="flex items-center gap-3 p-2 rounded-lg active:bg-secondary/60 transition-colors cursor-pointer min-h-[56px]" onClick={() => usePlayerStore.getState().playSong(s, filteredSongs)}>
                   <div className="h-12 w-12 rounded-lg bg-secondary overflow-hidden flex-shrink-0">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{s.title}</p>
@@ -327,11 +328,11 @@ export default function HomePage() {
                 <div className="text-center py-8 text-muted-foreground text-sm">No songs found for selected artists</div>
               )}
             </div>
-            <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
               {filteredSongs.map((s) => (
-                <motion.div key={s.id} variants={popIn} initial="hidden" animate="show" className="group relative bg-card hover:bg-secondary/80 rounded-xl p-3 cursor-pointer chroma-grid" onClick={() => usePlayerStore.getState().playSong(s, filteredSongs)}>
-                  <div className="relative aspect-square rounded-lg bg-secondary overflow-hidden mb-3">
-                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30 group-hover:opacity-50 transition-opacity" />}
+                <motion.div key={s.id} variants={popIn} initial="hidden" animate="show" className="group relative min-w-0 hover:bg-card rounded-2xl p-1.5 cursor-pointer chroma-grid" onClick={() => usePlayerStore.getState().playSong(s, filteredSongs)}>
+                  <div className="relative aspect-square rounded-2xl bg-secondary overflow-hidden mb-3">
+                    {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <Sleeve seed={s.id} />}
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <motion.button whileHover={{ scale: 1.2 }} whileTap={{ scale: 0.85 }} className="h-9 w-9 rounded-full bg-black/10 flex items-center justify-center hover:bg-black/25 transition-colors opacity-80">
                         <Play className="h-4 w-4 text-white/30 ml-0.5" />
