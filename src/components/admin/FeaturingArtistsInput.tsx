@@ -43,16 +43,18 @@ export function FeaturingArtistsInput({ value, onChange, placeholder, className 
       {value.map((artist, idx) => (
         <span
           key={`${artist}-${idx}`}
-          className="inline-flex items-center gap-1 bg-primary/15 text-primary text-xs font-medium px-2 py-1 rounded-full"
+          className="inline-flex max-w-full break-all items-center gap-1 bg-primary/15 text-primary text-xs font-medium px-2 py-1 rounded-full"
         >
           {artist}
-          <button type="button" onClick={() => remove(idx)} className="hover:text-destructive">
+          <button aria-label={"Remove " + artist} type="button" onClick={() => remove(idx)} className="grid size-8 shrink-0 place-items-center hover:text-destructive">
             <X className="h-3 w-3" />
           </button>
         </span>
       ))}
       <input
         type="text"
+        enterKeyHint="done"
+        aria-label="Featuring artists"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={onKeyDown}
