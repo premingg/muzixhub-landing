@@ -194,8 +194,8 @@ export default function AdminAlbumUpload() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Album Art</label>
-            <button type="button" onClick={() => coverRef.current?.click()} className="w-full aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
-              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Click to upload</span></>}
+            <button type="button" onClick={() => coverRef.current?.click()} className="w-full max-sm:max-h-44 aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
+              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Choose artwork</span></>}
             </button>
             <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
           </div>
@@ -236,7 +236,7 @@ export default function AdminAlbumUpload() {
           <label className="text-sm font-medium text-foreground mb-1.5 block">Songs *</label>
           <button type="button" onClick={() => audioRef.current?.click()} className="w-full bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors rounded-xl p-4 flex items-center justify-center gap-2">
             <Music className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">Click to add audio files (select multiple)</span>
+            <span className="text-sm text-muted-foreground">Choose one or more audio files</span>
           </button>
           <input ref={audioRef} type="file" accept="audio/*" multiple className="hidden" onChange={handleAudioFiles} />
         </div>
@@ -290,7 +290,7 @@ export default function AdminAlbumUpload() {
           </div>
         )}
 
-        <button type="submit" disabled={loading || tracks.length === 0} className="gradient-primary text-primary-foreground font-medium py-2.5 px-6 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
+        <button type="submit" disabled={loading || tracks.length === 0} className="w-full sm:w-auto min-h-12 justify-center gradient-primary text-primary-foreground font-medium py-2.5 px-6 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {loading ? "Uploading..." : `Upload Album (${tracks.length} tracks)`}
         </button>
