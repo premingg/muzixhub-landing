@@ -1,3 +1,4 @@
+import { Sleeve } from "@/components/Sleeve";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -106,7 +107,7 @@ export default function PublicPlaylistPage() {
       <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-8">
         {/* Header */}
         <motion.div
-          className="flex flex-col sm:flex-row items-center gap-6"
+          className="release-header flex flex-col sm:flex-row items-center gap-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -118,9 +119,7 @@ export default function PublicPlaylistPage() {
             {playlist.cover_image_url ? (
               <CoverImg src={playlist.cover_image_url} alt={playlist.name} className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full gradient-primary opacity-40 flex items-center justify-center">
-                <ListMusic className="h-16 w-16 text-primary-foreground/50" />
-              </div>
+              <Sleeve seed={playlist.id} />
             )}
           </motion.div>
 
@@ -131,7 +130,7 @@ export default function PublicPlaylistPage() {
             <p className="text-sm text-muted-foreground">
               Created by <span className="text-foreground font-medium">{creatorName}</span>
             </p>
-            <div className="flex items-center gap-2 justify-center sm:justify-start text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start text-sm text-muted-foreground">
               <span>{songs.length} song{songs.length !== 1 ? "s" : ""}</span>
               {totalDuration > 0 && (
                 <>
