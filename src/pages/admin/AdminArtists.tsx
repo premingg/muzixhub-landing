@@ -241,16 +241,16 @@ export default function AdminArtists() {
               </div>
               <h3 className="text-sm font-medium text-foreground truncate">{artist.name}</h3>
               {artist.bio && <p className="text-xs text-muted-foreground truncate mt-0.5">{artist.bio}</p>}
-              <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex justify-center gap-2 mt-3">
                 <button
-                  onClick={() => openEdit(artist)}
-                  className="p-1.5 rounded-full bg-secondary hover:bg-primary/20 transition-colors"
+                  aria-label={`Edit ${artist.name}`} onClick={() => openEdit(artist)}
+                  className="grid size-11 place-items-center rounded-full bg-secondary hover:bg-primary/20 transition-colors"
                 >
                   <Pencil className="h-3.5 w-3.5 text-foreground" />
                 </button>
                 <button
-                  onClick={() => setDeleteConfirm(artist)}
-                  className="p-1.5 rounded-full bg-secondary hover:bg-destructive/20 transition-colors"
+                  aria-label={`Delete ${artist.name}`} onClick={() => setDeleteConfirm(artist)}
+                  className="grid size-11 place-items-center rounded-full bg-secondary hover:bg-destructive/20 transition-colors"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </button>
