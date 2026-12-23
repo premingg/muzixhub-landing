@@ -147,11 +147,11 @@ export default function AdminUpload() {
       <h1 className="text-2xl font-display font-bold text-foreground mb-6">Upload Song</h1>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Cover Image</label>
-            <button type="button" onClick={() => coverRef.current?.click()} className="w-full aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
-              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Click to upload</span></>}
+            <button type="button" onClick={() => coverRef.current?.click()} className="w-full aspect-square rounded-xl bg-primary/5 border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2 overflow-hidden">
+              {coverPreview ? <img src={coverPreview} alt="Cover" className="h-full w-full object-cover" /> : <><Image className="h-8 w-8 text-muted-foreground" /><span className="text-xs text-muted-foreground">Choose cover</span></>}
             </button>
             <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
           </div>
@@ -159,7 +159,7 @@ export default function AdminUpload() {
             <label className="text-sm font-medium text-foreground mb-1.5 block">Audio File *</label>
             <button type="button" onClick={() => audioRef.current?.click()} className="w-full aspect-square rounded-xl bg-secondary border-2 border-dashed border-border hover:border-primary/50 transition-colors flex flex-col items-center justify-center gap-2">
               <Music className="h-8 w-8 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground">{audioFile ? audioFile.name : "Click to upload"}</span>
+              <span className="max-w-full truncate px-2 text-xs text-muted-foreground">{audioFile ? audioFile.name : "Choose audio"}</span>
             </button>
             <input ref={audioRef} type="file" accept="audio/*" className="hidden" onChange={handleAudioChange} />
           </div>
