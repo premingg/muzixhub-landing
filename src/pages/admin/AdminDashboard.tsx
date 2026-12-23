@@ -65,7 +65,7 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <div className="p-6 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl p-5 animate-pulse h-28" />
           ))}
@@ -84,15 +84,15 @@ export default function AdminDashboard() {
       </div>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
         {statCards.map((card) => (
-          <div key={card.label} className="bg-card rounded-xl p-5 border border-border">
+          <div key={card.label} className="bg-card rounded-2xl p-4 border border-border last:col-span-2 sm:last:col-auto">
             <div className="flex items-center justify-between mb-3">
               <div className={`h-10 w-10 rounded-lg bg-gradient-to-br ${card.color} flex items-center justify-center`}>
                 <card.icon className="h-5 w-5 text-primary-foreground" />
               </div>
             </div>
-            <p className="text-2xl font-display font-bold text-foreground">{card.value.toLocaleString()}</p>
+            <p className="text-2xl font-display font-bold text-foreground break-words tabular-nums">{card.value.toLocaleString()}</p>
             <p className="text-sm text-muted-foreground">{card.label}</p>
           </div>
         ))}
