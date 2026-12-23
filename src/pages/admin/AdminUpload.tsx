@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
@@ -123,19 +124,19 @@ export default function AdminUpload() {
         cover_telegram_file_id: coverTelegramFileId,
         duration: audioDuration || null,
         uploaded_by: user.id,
-      } as any).select("id").single();
+      }).select("id").single();
 
       if (dbError) throw dbError;
 
       if (selectedMoods.length > 0 && songData) {
         const moodRows = selectedMoods.map((moodId) => ({ song_id: songData.id, mood_id: moodId }));
-        await supabase.from("song_moods").insert(moodRows as any);
+        await supabase.from("song_moods").insert(moodRows);
       }
 
       toast.success("Song uploaded via Telegram successfully!");
       navigate("/admin/songs");
-    } catch (err: any) {
-      toast.error(err.message || "Upload failed");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed"));
     } finally {
       setLoading(false);
       setUploadProgress("");
