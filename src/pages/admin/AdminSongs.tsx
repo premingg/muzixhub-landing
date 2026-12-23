@@ -227,10 +227,10 @@ export default function AdminSongs() {
       {/* Edit Modal */}
       {editSong && (
         <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card rounded-2xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+          <div className="bg-card rounded-2xl border border-border w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-display font-bold text-foreground">Edit Song</h2>
-              <button onClick={() => setEditSong(null)} className="text-muted-foreground hover:text-foreground">
+              <button aria-label="Close song editor" onClick={() => setEditSong(null)} className="grid size-11 place-items-center text-muted-foreground hover:text-foreground">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -248,14 +248,14 @@ export default function AdminSongs() {
                   <Image className="h-6 w-6 text-muted-foreground" />
                 )}
               </button>
-              <div className="flex-1 space-y-2">
+              <div className="min-w-0 flex-1 space-y-2">
                 <button
                   type="button"
                   onClick={() => audioInputRef.current?.click()}
                   className="w-full bg-secondary rounded-lg px-3 py-2 text-xs text-muted-foreground hover:text-foreground border border-dashed border-border hover:border-primary/50 transition-colors flex items-center gap-2"
                 >
                   <Music className="h-4 w-4" />
-                  {newAudio ? newAudio.name : "Replace audio file"}
+                  <span className="truncate">{newAudio ? newAudio.name : "Replace audio file"}</span>
                 </button>
               </div>
               <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => {
@@ -268,7 +268,7 @@ export default function AdminSongs() {
               }} />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-medium text-foreground mb-1 block">Title</label>
                 <input value={editForm.title} onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
