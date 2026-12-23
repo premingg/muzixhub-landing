@@ -81,3 +81,12 @@
 .auth-panel button[type=submit]:active { transform: scale(.98); }
 .auth-panel a { font-weight: 700; }
 .auth-panel a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-stage img { animation: stage-zoom 1.35s cubic-bezier(.16,1,.3,1) both; }
+  .auth-copy { animation: typeset .65s .12s cubic-bezier(.22,1.15,.5,1) both; }
+  .auth-panel { animation: panel-in .48s .08s ease-out both; }
+  @keyframes stage-zoom { from { transform: scale(1.12); } }
+  @keyframes typeset { from { opacity: 0; transform: translateY(25%) rotate(-12deg); } }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(14px); } }
+}
