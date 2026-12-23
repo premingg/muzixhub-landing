@@ -1,3 +1,4 @@
+import { HomeFeature } from "@/components/HomeFeature";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { PageTransition } from "@/components/PageTransition";
@@ -165,7 +166,8 @@ export default function HomePage() {
 
   return (
     <PageTransition>
-      <div className="p-4 md:p-6 space-y-6 md:space-y-8">
+      <div className="p-4 pt-2 md:p-6 lg:px-8 md:pt-1 space-y-7 md:space-y-9">
+        <HomeFeature songs={filteredSongs} username={profile?.username} />
 
         {loading ? (
           <section>
@@ -209,7 +211,7 @@ export default function HomePage() {
         ) : null}
 
         {moods.length > 0 && (
-          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.05 }} className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.05 }}>
             <h2 className="text-lg md:text-xl font-display font-bold text-foreground mb-3 md:mb-4">Discover by Mood</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-3">
               {moods.map((mood, i) => {
@@ -237,7 +239,7 @@ export default function HomePage() {
             <div className="hidden md:block"><SongGridSkeleton /></div>
           </section>
         ) : songs.length > 0 ? (
-          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.1 }} className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.1 }}>
             <div className="flex items-center justify-between mb-3 md:mb-4">
               <h2 className="text-lg md:text-xl font-display font-bold text-foreground">All Songs</h2>
               <button
