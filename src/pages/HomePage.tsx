@@ -219,21 +219,19 @@ export default function HomePage() {
         {moods.length > 0 && (
           <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.05 }}>
             <h2 className="text-lg md:text-xl font-display font-bold text-foreground mb-3 md:mb-4">Discover by Mood</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-3">
-              {moods.map((mood, i) => {
-                const gradients = [
-                  "from-sky-500/40 to-teal-500/20", "from-red-500/40 to-orange-500/20",
-                  "from-indigo-500/40 to-blue-500/20", "from-amber-500/40 to-yellow-500/20",
-                  "from-violet-500/40 to-purple-500/20", "from-pink-500/40 to-fuchsia-500/20",
-                  "from-slate-500/40 to-blue-500/20",
-                ];
-                return (
-                  <div key={mood.id} className={`bg-gradient-to-br ${gradients[i % gradients.length]} rounded-xl px-3 py-3 md:p-4 cursor-pointer border border-border/30 flex items-center gap-2 md:gap-3 active:scale-95 md:hover:scale-105 transition-transform min-h-[48px] chroma-grid`} onClick={() => navigate(`/mood/${mood.id}`)}>
-                    <span className="text-base md:text-xl">{mood.emoji}</span>
-                    <span className="text-xs md:text-sm font-display font-bold text-foreground">{mood.name}</span>
-                  </div>
-                );
-              })}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-5 gap-2 md:gap-3">
+              {moods.map((mood, i) => (
+                <button key={mood.id}
+                  className="group flex h-16 items-center gap-3 overflow-hidden rounded-xl pl-3 pr-1 text-left text-black active:scale-95 transition-transform"
+                  style={{ backgroundColor: ["#c8b7ff", "#ff9871", "#8cdef0", "#cdff44", "#ffaac9"][i % 5] }}
+                  onClick={() => navigate("/mood/" + mood.id)}
+                >
+                  <span className="flex-1 text-sm font-display font-bold truncate">{mood.name}</span>
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-black text-xl -mr-2 ring-1 ring-black/40 ring-offset-2 ring-offset-transparent transition-transform group-hover:-rotate-12 group-hover:scale-110">
+                    {mood.emoji}
+                  </span>
+                </button>
+              ))}
             </div>
           </motion.section>
         )}
