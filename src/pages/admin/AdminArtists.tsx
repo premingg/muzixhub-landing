@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
@@ -110,8 +111,8 @@ export default function AdminArtists() {
 
       setShowForm(false);
       fetchArtists();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to save artist");
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to save artist"));
     } finally {
       setSaving(false);
     }
