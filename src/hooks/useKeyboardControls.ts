@@ -6,7 +6,9 @@ const INPUT_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 export function useKeyboardControls() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      // Don't trigger when typing in inputs
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest('button, a, [role="menu"], [role="dialog"], [role="slider"]')) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (INPUT_TAGS.has(tag)) return;
       if ((e.target as HTMLElement)?.isContentEditable) return;
