@@ -2,6 +2,8 @@ import { ReactNode, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, Upload, Music, ChevronLeft, Disc3, Users, FolderUp, Layers, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FullPlayer } from "@/components/player/FullPlayer";
+import { QueuePanel } from "@/components/player/QueuePanel";
 import { MiniPlayer } from "@/components/layout/MiniPlayer";
 import { usePlayerStore } from "@/store/playerStore";
 
@@ -36,7 +38,7 @@ function AdminMenu({ onSelect }: { onSelect?: () => void }) {
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { currentSong } = usePlayerStore();
+  const currentSong = usePlayerStore((state) => state.currentSong);
 
   return (
     <div className="flex h-screen supports-[height:100dvh]:h-dvh overflow-hidden pt-[env(safe-area-inset-top)]">
@@ -50,7 +52,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
         <AdminMenu />
 
-        <div className="p-4 border-t border-sidebar-border">
+        <div className={cn("p-4 border-t border-sidebar-border", currentSong && "mb-20")}>
           <NavLink to="/home" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ChevronLeft className="h-4 w-4" /> Back to App
           </NavLink>
@@ -81,7 +83,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <main className={cn("admin-content flex-1 overflow-y-auto", currentSong ? "pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-[env(safe-area-inset-bottom)]")}>
           {children}
         </main>
-        {currentSong && <MiniPlayer />}
+        <MiniPlayer aboveTabs={false} />
+        <FullPlayer />
+        <QueuePanel />
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ function formatTime(s: number) {
   return `${m}:${sec.toString().padStart(2, "0")}`;
 }
 
-export function MiniPlayer() {
+export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
   const {
     currentSong, isPlaying, progress, duration, volume,
     shuffle, repeat,
@@ -44,7 +44,7 @@ export function MiniPlayer() {
       initial={{ y: 80 }}
       animate={{ y: 0 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className="fixed bottom-14 md:bottom-0 left-0 right-0 z-40"
+      className={`fixed md:bottom-0 left-0 right-0 z-40 ${aboveTabs ? "bottom-14" : "bottom-0"}`}
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       {/* ─── MOBILE ─── */}
