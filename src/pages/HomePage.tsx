@@ -179,7 +179,7 @@ export default function HomePage() {
           <section>
             <div className="flex items-center gap-2 mb-3">
               <Clock className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Recently Played</h2>
+              <h2 className="text-xl font-display font-bold">Recently Played</h2>
             </div>
             <RecentSkeleton />
           </section>
@@ -187,22 +187,22 @@ export default function HomePage() {
           <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
             <div className="flex items-center gap-2 mb-3">
               <Clock className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Recently Played</h2>
+              <h2 className="text-xl font-display font-bold">Recently Played</h2>
             </div>
-            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide md:hidden">
+            <div className="flex gap-3 overflow-x-auto snap-x pb-2 scrollbar-hide md:hidden">
               {recentSongs.map((s) => (
-                <div key={s.id} className="flex-shrink-0 w-28 cursor-pointer active:scale-95 transition-transform" onClick={() => usePlayerStore.getState().playSong(s, recentSongs)}>
+                <button key={s.id} className="text-left snap-start flex-shrink-0 w-28 cursor-pointer active:scale-95 transition-transform" onClick={() => usePlayerStore.getState().playSong(s, recentSongs)}>
                   <div className="h-28 w-28 rounded-lg bg-secondary overflow-hidden">
                     {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-50" />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-1.5">{s.title}</p>
                   <p className="text-[10px] text-muted-foreground truncate">{s.artist}</p>
-                </div>
+                </button>
               ))}
             </div>
             <motion.div className="hidden md:flex gap-2 overflow-x-auto pb-2 scrollbar-hide" variants={stagger} initial="hidden" animate="show">
               {recentSongs.map((s) => (
-                <motion.div key={s.id} variants={popIn} whileHover={{ y: -4, scale: 1.04 }} whileTap={{ scale: 0.96 }} className="flex items-center gap-2.5 bg-card/80 hover:bg-secondary/80 rounded-lg px-3 py-2 cursor-pointer transition-colors group flex-shrink-0 min-w-0" onClick={() => usePlayerStore.getState().playSong(s, recentSongs)}>
+                <motion.div key={s.id} variants={popIn} whileHover={{ y: -4, scale: 1.04 }} whileTap={{ scale: 0.96 }} className="flex items-center gap-2.5 bg-card border border-border hover:bg-secondary/80 rounded-2xl px-3 py-2 cursor-pointer transition-colors group flex-shrink-0 min-w-0" onClick={() => usePlayerStore.getState().playSong(s, recentSongs)}>
                   <div className="h-11 w-11 rounded bg-secondary overflow-hidden flex-shrink-0">
                     {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-50" />}
                   </div>
