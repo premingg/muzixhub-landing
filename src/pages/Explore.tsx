@@ -61,7 +61,7 @@ function SongCardWithMenu({ song, allSongs }: { song: Song; allSongs: Song[] }) 
 
 function SongGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="bg-card rounded-xl p-3">
           <Skeleton className="aspect-square rounded-lg mb-3" />
@@ -78,7 +78,7 @@ function HScrollSkeleton() {
     <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex-shrink-0 w-36">
-          <Skeleton className="h-20 w-20 rounded-lg mx-auto" />
+          <Skeleton className="size-32 rounded-2xl mx-auto" />
           <Skeleton className="h-3 w-28 mt-2" />
           <Skeleton className="h-2.5 w-20 mt-1" />
         </div>
@@ -154,7 +154,8 @@ export default function Explore() {
 
   return (
     <PageTransition>
-      <div className="p-4 md:p-6 space-y-8 md:space-y-10">
+      <div className="p-4 pt-2 md:px-6 lg:px-8 space-y-8 md:space-y-10">
+        <h1 className="font-bold text-4xl md:text-6xl">Explore<span className="text-primary">.</span></h1>
 
         {/* Mobile search bar at top */}
         <div className="md:hidden">
@@ -172,16 +173,16 @@ export default function Explore() {
           <section>
             <div className="flex items-center gap-2 mb-4">
               <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Trending</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Trending</h2>
             </div>
             <div className="md:hidden"><HScrollSkeleton /></div>
             <div className="hidden md:block"><SongGridSkeleton /></div>
           </section>
         ) : trendingSongs.length > 0 ? (
-          <section className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <section>
             <div className="flex items-center gap-2 mb-4">
               <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Trending</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Trending</h2>
               <span className="text-xs text-muted-foreground ml-1">Last 24h</span>
             </div>
             {/* Mobile: horizontal scroll */}
@@ -192,16 +193,16 @@ export default function Explore() {
                   className="flex-shrink-0 w-36 cursor-pointer active:scale-95 transition-transform"
                   onClick={() => usePlayerStore.getState().playSong(s, trendingSongs)}
                 >
-                  <div className="h-20 w-20 rounded-lg bg-secondary overflow-hidden mx-auto">
+                  <div className="size-32 rounded-2xl bg-secondary overflow-hidden mx-auto">
                     {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-2 text-center">{s.title}</p>
-                  <p className="text-[10px] text-muted-foreground truncate text-center">{s.artist}</p>
+                  <p className="text-xs text-muted-foreground truncate text-center">{s.artist}</p>
                 </div>
               ))}
             </div>
             {/* Desktop: grid */}
-            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
+            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
               {trendingSongs.map((s) => <SongCardWithMenu key={s.id} song={s} allSongs={trendingSongs} />)}
             </motion.div>
           </section>
@@ -209,10 +210,10 @@ export default function Explore() {
 
         {/* New Releases */}
         {newReleases.length > 0 && (
-          <section className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <section>
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">New Releases</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">New Releases</h2>
               <span className="text-xs text-muted-foreground ml-1">Last 48h</span>
             </div>
             {/* Mobile: horizontal scroll */}
@@ -223,16 +224,16 @@ export default function Explore() {
                   className="flex-shrink-0 w-36 cursor-pointer active:scale-95 transition-transform"
                   onClick={() => usePlayerStore.getState().playSong(s, newReleases)}
                 >
-                  <div className="h-20 w-20 rounded-lg bg-secondary overflow-hidden mx-auto">
+                  <div className="size-32 rounded-2xl bg-secondary overflow-hidden mx-auto">
                     {s.cover_image_url ? <CoverImg src={s.cover_image_url} alt={s.title} className="h-full w-full object-cover" /> : <div className="h-full w-full gradient-primary opacity-30" />}
                   </div>
                   <p className="text-xs font-medium text-foreground truncate mt-2 text-center">{s.title}</p>
-                  <p className="text-[10px] text-muted-foreground truncate text-center">{s.artist}</p>
+                  <p className="text-xs text-muted-foreground truncate text-center">{s.artist}</p>
                 </div>
               ))}
             </div>
             {/* Desktop: grid */}
-            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
+            <motion.div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" variants={stagger} initial="hidden" animate="show">
               {newReleases.map((s) => <SongCardWithMenu key={s.id} song={s} allSongs={newReleases} />)}
             </motion.div>
           </section>
@@ -240,10 +241,10 @@ export default function Explore() {
 
         {/* Albums */}
         {albums.length > 0 && (
-          <motion.section initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }} className="md:chroma-section md:rounded-xl md:p-4 md:-m-4">
+          <motion.section initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }}>
             <div className="flex items-center gap-2 mb-4">
               <Disc3 className="h-5 w-5 text-primary" />
-              <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Browse Albums</h2>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Browse Albums</h2>
             </div>
             <AlbumCarousel3D albums={albums} />
           </motion.section>
@@ -253,7 +254,7 @@ export default function Explore() {
         <motion.section initial="hidden" animate="show" variants={stagger}>
           <motion.div variants={fadeUp} className="flex items-center gap-2 mb-4">
             <Music className="h-5 w-5 text-primary" />
-            <h2 className="text-lg md:text-xl font-display font-bold text-foreground">Browse Genres</h2>
+            <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Browse Genres</h2>
           </motion.div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-3" style={{ perspective: "800px" }}>
             {genres.map((g, i) => (
@@ -296,7 +297,7 @@ export default function Explore() {
                     ))}
                   </div>
                   {/* Desktop grid */}
-                  <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  <div className="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                     {filteredByGenre.map((s) => <SongCardWithMenu key={s.id} song={s} allSongs={filteredByGenre} />)}
                   </div>
                 </>
