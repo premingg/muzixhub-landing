@@ -1,3 +1,4 @@
+import { Sleeve } from "@/components/Sleeve";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -64,7 +65,7 @@ export default function PublicSongPage() {
       <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-8">
         {/* Hero */}
         <motion.div
-          className="flex flex-col sm:flex-row items-center gap-6"
+          className="release-header flex flex-col sm:flex-row items-center gap-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -76,9 +77,7 @@ export default function PublicSongPage() {
             {song.cover_image_url ? (
               <CoverImg src={song.cover_image_url} alt={song.title} className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full gradient-primary opacity-40 flex items-center justify-center">
-                <Music2 className="h-16 w-16 text-primary-foreground/50" />
-              </div>
+              <Sleeve seed={song.id} />
             )}
           </motion.div>
 
@@ -87,7 +86,7 @@ export default function PublicSongPage() {
             <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground leading-tight">{song.title}</h1>
             <p className="text-lg text-muted-foreground">{song.artist}</p>
             {song.album && <p className="text-sm text-muted-foreground/70">Album: {song.album}</p>}
-            <div className="flex items-center gap-2 justify-center sm:justify-start text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start text-sm text-muted-foreground">
               <Play className="h-3.5 w-3.5" />
               <span>{song.plays?.toLocaleString() || 0} plays</span>
               {song.genre && (
