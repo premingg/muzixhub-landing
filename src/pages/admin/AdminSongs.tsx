@@ -173,24 +173,25 @@ export default function AdminSongs() {
       ) : (
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
+            <table className="w-full max-sm:block sm:table-fixed">
+              <thead className="max-sm:sr-only">
                 <tr className="border-b border-border">
                   <th className="text-left text-xs text-muted-foreground font-medium px-4 py-3">Song</th>
                   <th className="text-left text-xs text-muted-foreground font-medium px-4 py-3 hidden sm:table-cell">Genre</th>
                   <th className="text-left text-xs text-muted-foreground font-medium px-4 py-3 hidden md:table-cell">Plays</th>
-                  <th className="text-right text-xs text-muted-foreground font-medium px-4 py-3">Actions</th>
+                  <th className="w-40 text-right text-xs text-muted-foreground font-medium px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-sm:block">
                 {songs.map((song) => (
-                  <tr key={song.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
-                    <td className="px-4 py-3">
+                  <tr key={song.id} className="max-sm:block border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
+                    <td className="max-sm:block px-4 py-3 max-sm:last:pt-0">
                       <div className="flex items-center gap-3">
                         <SongCoverCell song={song} />
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{song.title}</p>
                           <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
+                          <p className="text-xs text-muted-foreground sm:hidden truncate">{song.genre} · {song.plays ?? 0} plays</p>
                         </div>
                       </div>
                     </td>
@@ -200,7 +201,7 @@ export default function AdminSongs() {
                     <td className="px-4 py-3 hidden md:table-cell">
                       <span className="text-xs text-muted-foreground">{song.plays}</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="max-sm:block px-4 py-3 max-sm:last:pt-0">
                       <div className="flex items-center gap-2 justify-end">
                         {(song.audio_url || song.telegram_file_id) && (
                           <button onClick={() => togglePlay(song)} className="text-muted-foreground hover:text-foreground transition-colors">
