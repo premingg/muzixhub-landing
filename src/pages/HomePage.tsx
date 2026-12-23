@@ -89,6 +89,8 @@ export default function HomePage() {
   const [songs, setSongs] = useState<Song[]>(cached?.songs || []);
   const [recentSongs, setRecentSongs] = useState<Song[]>(cached?.recentSongs || []);
   const [moods, setMoods] = useState<Mood[]>(cached?.moods || []);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(!cached);
   const [selectedArtists, setSelectedArtists] = useState<Set<string>>(new Set());
   const [showArtistFilter, setShowArtistFilter] = useState(false);
@@ -137,6 +139,12 @@ export default function HomePage() {
         supabase.from("moods").select("*"),
       ]);
       if (cancelled) return;
+      if (songsRes.error) {
+        setFailed(true);
+        setLoading(false);
+        return;
+      }
+      setFailed(false);
       const newSongs = songsRes.data || [];
       const newMoods = moodsRes.data || [];
       setSongs(newSongs);
@@ -169,12 +177,25 @@ export default function HomePage() {
     }
     load();
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [attempt, userId]);
 
   return (
     <PageTransition>
       <div className="p-4 pt-2 md:p-6 lg:px-8 md:pt-1 space-y-7 md:space-y-9">
         <HomeFeature songs={filteredSongs} username={profile?.username} />
+        {failed && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl bg-card px-4 py-2">
+            <p>Couldn't refresh the song list.</p>
+            <button className="min-h-11 font-bold text-primary" onClick={() => {
+              setLoading(true);
+              setFailed(false);
+              setAttempt((value) => value + 1);
+            }}>Try again</button>
+          </div>
+        )}
+        {!failed && !loading && songs.length === 0 && (
+          <p className="text-muted-foreground">New songs will show up here as soon as an admin uploads them.</p>
+        )}
 
         {loading ? (
           <section>
