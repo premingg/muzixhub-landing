@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
@@ -122,7 +123,7 @@ export default function AdminAlbumUpload() {
         cover_image_url: coverUrl,
         description: albumDescription || null,
         created_by: user.id,
-      } as any).select("id").single();
+      }).select("id").single();
       if (albumError) throw albumError;
 
       // Upload each track
@@ -153,7 +154,7 @@ export default function AdminAlbumUpload() {
           cover_telegram_file_id: coverTelegramFileId,
           duration,
           uploaded_by: user.id,
-        } as any).select("id").single();
+        }).select("id").single();
 
         if (songError) throw songError;
         songIds.push(songData.id);
@@ -161,7 +162,7 @@ export default function AdminAlbumUpload() {
         // Add moods
         if (track.selectedMoods.length > 0) {
           await supabase.from("song_moods").insert(
-            track.selectedMoods.map((moodId) => ({ song_id: songData.id, mood_id: moodId })) as any
+            track.selectedMoods.map((moodId) => ({ song_id: songData.id, mood_id: moodId }))
           );
         }
       }
@@ -169,13 +170,13 @@ export default function AdminAlbumUpload() {
       // Link songs to album
       setUploadProgress("Linking songs to album...");
       await supabase.from("album_songs").insert(
-        songIds.map((sid, i) => ({ album_id: albumData.id, song_id: sid, position: i + 1 })) as any
+        songIds.map((sid, i) => ({ album_id: albumData.id, song_id: sid, position: i + 1 }))
       );
 
       toast.success(`Album "${albumName}" uploaded with ${tracks.length} tracks!`);
       navigate("/admin/albums");
-    } catch (err: any) {
-      toast.error(err.message || "Upload failed");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed"));
     } finally {
       setLoading(false);
       setUploadProgress("");
