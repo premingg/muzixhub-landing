@@ -74,6 +74,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <h2 className="font-display font-bold text-foreground">Admin Panel</h2>
+          <NavLink to="/home" className="ml-auto md:hidden flex gap-1 items-center min-h-11 px-2 text-sm text-primary font-bold">
+            <ChevronLeft className="size-4" /> App
+          </NavLink>
         </header>
         <main className={cn("flex-1 overflow-y-auto scrollbar-hide", currentSong ? "pb-[88px]" : "")}>
           {children}
