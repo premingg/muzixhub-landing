@@ -48,12 +48,12 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       {/* ─── MOBILE ─── */}
-      <div className="md:hidden">
+      <div className="md:hidden mx-2 mb-1 rounded-2xl overflow-hidden bg-card border border-border shadow-xl">
         <div className="h-[2px] w-full bg-white/10 relative">
           <div className="absolute inset-y-0 left-0 gradient-primary" style={{ width: `${progressPercent}%` }} />
         </div>
         <div
-          className="h-16 backdrop-blur-2xl bg-black/70 border-t border-white/5 flex items-center px-3 gap-3"
+          className="h-16 flex items-center px-2 gap-2"
           onClick={(e) => {
             const target = e.target as HTMLElement;
             if (!target.closest("button")) toggleFullPlayer();
@@ -90,7 +90,7 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
       </div>
 
       {/* ─── DESKTOP ─── */}
-      <div className="hidden md:flex h-[72px] backdrop-blur-2xl bg-black/70 items-center px-6" style={{ borderTop: "1px solid hsl(var(--primary) / 0.3)", boxShadow: "0 -4px 20px hsl(var(--primary) / 0.08)" }}>
+      <div className="hidden md:flex h-20 backdrop-blur-2xl bg-sidebar/95 items-center px-5" style={{ borderTop: "1px solid hsl(var(--primary) / 0.3)", boxShadow: "0 -4px 20px hsl(var(--primary) / 0.08)" }}>
         {/* Left: art + info + heart */}
         <div className="flex items-center gap-3 w-[30%] min-w-0 cursor-pointer group" onClick={toggleFullPlayer}>
           <motion.div whileHover={{ scale: 1.08, rotate: 3 }} whileTap={{ scale: 0.95 }} className="h-12 w-12 rounded-lg bg-secondary flex-shrink-0 overflow-hidden shadow-lg relative">
@@ -165,7 +165,7 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
         </div>
 
         {/* Right: queue, expand, volume */}
-        <div className="flex items-center gap-3 w-[20%] justify-end">
+        <div className="flex items-center gap-3 w-[22%] justify-end">
           <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={closePlayer} className="text-muted-foreground hover:text-foreground transition-colors" aria-label="Close mini player">
             <X className="h-4 w-4" strokeWidth={1.5} />
           </motion.button>
@@ -180,7 +180,7 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
           </motion.button>
           <div
             ref={volumeSlider.ref}
-            className="w-24 h-1 bg-white/10 rounded-full cursor-pointer relative group/vol touch-none"
+            className="w-14 lg:w-24 h-1 bg-white/10 rounded-full cursor-pointer relative group/vol touch-none"
             onPointerDown={volumeSlider.onPointerDown}
           >
             <div className="absolute inset-y-0 left-0 bg-primary/70 rounded-full" style={{ width: `${volumePercent}%` }} />
