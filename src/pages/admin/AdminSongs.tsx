@@ -202,16 +202,16 @@ export default function AdminSongs() {
                       <span className="text-xs text-muted-foreground">{song.plays}</span>
                     </td>
                     <td className="max-sm:block px-4 py-3 max-sm:last:pt-0">
-                      <div className="flex items-center gap-2 justify-end">
+                      <div className="flex items-center justify-end [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-secondary/60 gap-1">
                         {(song.audio_url || song.telegram_file_id) && (
-                          <button onClick={() => togglePlay(song)} className="text-muted-foreground hover:text-foreground transition-colors">
+                          <button aria-label={(playingId === song.id ? "Pause " : "Preview ") + song.title} onClick={() => togglePlay(song)} className="text-muted-foreground hover:text-foreground transition-colors">
                             {playingId === song.id ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                           </button>
                         )}
-                        <button onClick={() => openEdit(song)} className="text-muted-foreground hover:text-foreground transition-colors">
+                        <button aria-label={"Edit " + song.title} onClick={() => openEdit(song)} className="text-muted-foreground hover:text-foreground transition-colors">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setDeleteConfirm({ id: song.id, title: song.title })} className="text-muted-foreground hover:text-destructive transition-colors">
+                        <button aria-label={"Delete " + song.title} onClick={() => setDeleteConfirm({ id: song.id, title: song.title })} className="text-muted-foreground hover:text-destructive transition-colors">
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
