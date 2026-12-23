@@ -39,6 +39,7 @@ export default function AlbumView() {
         .eq("id", decodedAlbum)
         .maybeSingle();
 
+      let tracks: Song[];
       if (albumData) {
         setAlbumInfo({ name: albumData.name, artist: albumData.artist, cover_image_url: albumData.cover_image_url });
         // Load songs from album_songs junction
@@ -47,8 +48,7 @@ export default function AlbumView() {
           .select("songs(*)")
           .eq("album_id", albumData.id)
           .order("position");
-        const loadedSongs = (asSongs || []).map((d) => d.songs as unknown as Song);
-        setSongs(loadedSongs);
+        tracks = (asSongs || []).map((d) => d.songs as unknown as Song).filter(Boolean);
       } else {
         // Fallback: legacy album name match
         const { data } = await supabase
@@ -56,17 +56,19 @@ export default function AlbumView() {
           .select("*")
           .eq("album", decodedAlbum)
           .order("created_at", { ascending: true });
-        const loadedSongs: Song[] = data || [];
-        setSongs(loadedSongs);
-        if (loadedSongs.length > 0) {
-          setAlbumInfo({ name: decodedAlbum, artist: loadedSongs[0].artist, cover_image_url: loadedSongs[0].cover_image_url });
+        tracks = data || [];
+        if (tracks.length > 0) {
+          setAlbumInfo({ name: decodedAlbum, artist: tracks[0].artist, cover_image_url: tracks[0].cover_image_url });
         }
       }
 
-      // Auto-detect and backfill missing durations
-      songs.forEach((song) => {
+      setSongs(tracks);
+
+      // Read metadata from this response, not the previous render.
+      tracks.forEach((song) => {
         if ((!song.duration || song.duration === 0) && song.audio_url) {
           const audio = new Audio();
+          audio.preload = "metadata";
           audio.src = song.audio_url;
           audio.addEventListener("loadedmetadata", () => {
             const dur = Math.round(audio.duration);
