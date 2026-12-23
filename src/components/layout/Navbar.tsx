@@ -58,7 +58,8 @@ export function Navbar() {
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
 
-  const performSearch = useCallback(async (query: string) => {
+  const searchVersion = useRef(0);
+  const performSearch = useCallback(async (query: string, version: number) => {
     if (query.length < 1) {
       setResults([]);
       setShowDropdown(false);
@@ -72,6 +73,7 @@ export function Navbar() {
       supabase.from("artists").select("id, name, image_url").ilike("name", q).limit(3),
       supabase.from("albums").select("id, name, artist, cover_image_url").ilike("name", q).limit(3),
     ]);
+    if (version !== searchVersion.current) return;
     const items: SearchResult[] = [];
     (artistsRes.data || []).forEach((a) => items.push({ type: "artist", id: a.id, title: a.name, subtitle: "Artist", image_url: a.image_url }));
     (albumsRes.data || []).forEach((a) => items.push({ type: "album", id: a.id, title: a.name, subtitle: a.artist, image_url: a.cover_image_url }));
@@ -82,6 +84,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    const version = ++searchVersion.current;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!searchQuery.trim()) {
       setResults([]);
@@ -90,13 +93,14 @@ export function Navbar() {
       return;
     }
     setSearchLoading(true);
-    debounceRef.current = setTimeout(() => performSearch(searchQuery.trim()), 300);
+    debounceRef.current = setTimeout(() => performSearch(searchQuery.trim(), version), 300);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [searchQuery, performSearch]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        searchVersion.current++;
         setShowDropdown(false);
       }
     };
