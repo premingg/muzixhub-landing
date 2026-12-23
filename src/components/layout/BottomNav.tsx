@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { NavLink, useLocation } from "react-router-dom";
 import { Home, Compass, Library, Zap, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,13 +20,8 @@ export function BottomNav() {
   const destinations = isAdmin
     ? [...tabs, { to: "/admin/dashboard", label: "Admin", icon: Shield }]
     : tabs;
-  const { showFullPlayer, toggleFullPlayer } = usePlayerStore();
-
+  const showFullPlayer = usePlayerStore((state) => state.showFullPlayer);
   if (showFullPlayer) return null;
-
-  const handleNavClick = () => {
-    if (showFullPlayer) toggleFullPlayer();
-  };
 
   return (
     <nav
@@ -40,9 +36,11 @@ export function BottomNav() {
             <NavLink
               key={tab.to}
               to={tab.to}
-              onClick={handleNavClick}
-              className="flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] active:scale-95 transition-transform"
+              className="relative flex flex-1 flex-col items-center justify-center gap-1 min-w-0 h-full active:scale-95 transition-transform"
             >
+              {isActive && (
+                <motion.span layoutId="active-tab" className="absolute top-0 h-[3px] w-6 rounded-full bg-primary" />
+              )}
               <tab.icon
                 className={cn(
                   "h-5 w-5 transition-colors",
