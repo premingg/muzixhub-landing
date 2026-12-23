@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/BrandLogo";
 import { Search, Flame, User, X, Music2, Disc3 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { Link, useNavigate } from "react-router-dom";
@@ -42,23 +43,8 @@ function SearchDropdownSkeleton() {
   );
 }
 
-function BrandLogo({ className = "" }: { className?: string }) {
-  return (
-    <span
-      className={`font-display font-bold ${className}`}
-      style={{
-        background: "var(--gradient-primary)",
-        WebkitBackgroundClip: "text",
-        WebkitTextFillColor: "transparent",
-        backgroundClip: "text",
-      }}
-    >
-      MuzixHub
-    </span>
-  );
-}
-
 export { BrandLogo };
+
 
 export function Navbar() {
   const { profile, isAuthenticated } = useAuthStore();
