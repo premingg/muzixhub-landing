@@ -79,7 +79,7 @@ export function Navbar() {
     (albumsRes.data || []).forEach((a) => items.push({ type: "album", id: a.id, title: a.name, subtitle: a.artist, image_url: a.cover_image_url }));
     (songsRes.data || []).forEach((s) => items.push({ type: "song", id: s.id, title: s.title, subtitle: s.artist, image_url: s.cover_image_url }));
     setResults(items);
-    setShowDropdown(items.length > 0 || query.length > 0);
+    setShowDropdown(document.activeElement === inputRef.current || document.activeElement === mobileInputRef.current);
     setSearchLoading(false);
   }, []);
 
@@ -100,7 +100,6 @@ export function Navbar() {
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        searchVersion.current++;
         setShowDropdown(false);
       }
     };
@@ -192,7 +191,7 @@ export function Navbar() {
             <input
               ref={mobileInputRef}
               aria-label="Search music"
-              onKeyDown={(e) => { if (e.key === "Escape") setShowDropdown(false); }}
+              onKeyDown={(e) => { if (e.key === "Escape") { setShowDropdown(false); e.currentTarget.blur(); } }}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -217,7 +216,7 @@ export function Navbar() {
             <input
               ref={inputRef}
               aria-label="Search music"
-              onKeyDown={(e) => { if (e.key === "Escape") setShowDropdown(false); }}
+              onKeyDown={(e) => { if (e.key === "Escape") { setShowDropdown(false); e.currentTarget.blur(); } }}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
