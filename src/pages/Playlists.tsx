@@ -99,7 +99,7 @@ export default function Playlists() {
       .eq("user_id", user.id)
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
-    const mapped = (data || []).map((p: any) => ({
+    const mapped = (data || []).map((p) => ({
       ...p,
       is_pinned: p.is_pinned ?? false,
       song_count: p.playlist_songs?.[0]?.count ?? 0,
@@ -232,11 +232,11 @@ export default function Playlists() {
   const coverUploadRef = useRef<HTMLInputElement>(null);
 
   const togglePin = async (playlistId: string, currentlyPinned: boolean) => {
-    await supabase.from("playlists").update({ is_pinned: !currentlyPinned } as any).eq("id", playlistId);
+    await supabase.from("playlists").update({ is_pinned: !currentlyPinned }).eq("id", playlistId);
     toast.success(currentlyPinned ? "Unpinned playlist" : "Pinned playlist to top");
     loadPlaylists();
     if (selectedPlaylist?.id === playlistId) {
-      setSelectedPlaylist((prev) => prev ? { ...prev, is_pinned: !currentlyPinned } as any : null);
+      setSelectedPlaylist((prev) => prev ? { ...prev, is_pinned: !currentlyPinned } : null);
     }
   };
 
@@ -248,7 +248,7 @@ export default function Playlists() {
     const { error } = await supabase.storage.from("covers").upload(path, file, { upsert: true });
     if (error) { toast.error("Upload failed"); return; }
     const url = supabase.storage.from("covers").getPublicUrl(path).data.publicUrl;
-    await supabase.from("playlists").update({ cover_image_url: url } as any).eq("id", selectedPlaylist.id);
+    await supabase.from("playlists").update({ cover_image_url: url }).eq("id", selectedPlaylist.id);
     setSelectedPlaylist((prev) => prev ? { ...prev, cover_image_url: url } : null);
     toast.success("Cover updated!");
     loadPlaylists();
