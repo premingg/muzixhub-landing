@@ -314,6 +314,38 @@ export type Database = {
         }
         Relationships: []
       }
+      pulse_sessions: {
+        Row: {
+          id: string
+          name: string
+          code: string
+          created_by: string
+          current_song_id: string | null
+          current_song_data: Json | null
+          is_playing: boolean
+          current_position: number
+          position_updated_at: string
+          queue: Json
+          member_count: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          code: string
+          created_by: string
+          current_song_id?: string | null
+          current_song_data?: Json | null
+          is_playing?: boolean
+          current_position?: number
+          position_updated_at?: string
+          queue?: Json
+          member_count?: number
+          created_at?: string
+        }
+        Update: Partial<Database["public"]["Tables"]["pulse_sessions"]["Insert"]>
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

@@ -30,7 +30,7 @@ type BroadcastEvent =
   | { type: 'queue_update'; queue: Song[]; actioner: string; actionerId: string }
   | { type: 'skip'; song: Song; actioner: string; actionerId: string }
   | { type: 'session_end'; actioner: string; actionerId: string }
-  | { type: 'heartbeat'; member_count: number };
+  | { type: 'heartbeat'; member_count: number; position: number; is_playing: boolean };
 
 function generateRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -39,7 +39,7 @@ function generateRoomCode() {
   return code;
 }
 
-const pulseTable = () => supabase.from("pulse_sessions" as any) as any;
+const pulseTable = () => supabase.from("pulse_sessions");
 
 export default function Pulse() {
   const { user, profile } = useAuthStore();
@@ -169,7 +169,7 @@ export default function Pulse() {
             break;
           case 'heartbeat': {
             // Drift correction for non-creators
-            const hb = event as any;
+            const hb = event;
             if (hb.position != null && hb.is_playing) {
               const playerState = usePlayerStore.getState();
               const drift = Math.abs(playerState.progress - hb.position);
@@ -191,7 +191,7 @@ export default function Pulse() {
         event: 'UPDATE', schema: 'public', table: 'pulse_sessions',
         filter: `id=eq.${sessionId}`,
       }, (payload) => {
-        const updated = payload.new as any;
+        const updated = payload.new as PulseSession;
         setActiveSession(prev => prev ? { ...prev, ...updated, current_song_data: updated.current_song_data as Song | null, queue: (updated.queue || []) as Song[] } : null);
       })
       .on('postgres_changes', {
@@ -288,7 +288,7 @@ export default function Pulse() {
     if (!activeSession) return;
 
     await pulseTable().update({
-      current_song_data: song as any,
+      current_song_data: song,
       current_song_id: song.id,
       is_playing: true,
       current_position: 0,
@@ -332,12 +332,12 @@ export default function Pulse() {
     const newQueue = roomQueue.slice(1);
 
     await pulseTable().update({
-      current_song_data: nextSong as any,
+      current_song_data: nextSong,
       current_song_id: nextSong.id,
       is_playing: true,
       current_position: 0,
       position_updated_at: new Date().toISOString(),
-      queue: newQueue as any,
+      queue: newQueue,
     }).eq("id", activeSession.id);
 
     sendBroadcast({ type: 'skip', song: nextSong, actioner: displayName, actionerId: user?.id || '' });
@@ -352,7 +352,7 @@ export default function Pulse() {
     if (!activeSession) return;
     const newQueue = [...roomQueue, song];
 
-    await pulseTable().update({ queue: newQueue as any }).eq("id", activeSession.id);
+    await pulseTable().update({ queue: newQueue }).eq("id", activeSession.id);
     sendBroadcast({ type: 'queue_update', queue: newQueue, actioner: displayName, actionerId: user?.id || '' });
     setRoomQueue(newQueue);
     setActiveSession(prev => prev ? { ...prev, queue: newQueue } : null);
@@ -367,7 +367,7 @@ export default function Pulse() {
   const removeFromQueue = useCallback(async (index: number) => {
     if (!activeSession) return;
     const newQueue = roomQueue.filter((_, i) => i !== index);
-    await pulseTable().update({ queue: newQueue as any }).eq("id", activeSession.id);
+    await pulseTable().update({ queue: newQueue }).eq("id", activeSession.id);
     sendBroadcast({ type: 'queue_update', queue: newQueue, actioner: displayName, actionerId: user?.id || '' });
     setRoomQueue(newQueue);
     setActiveSession(prev => prev ? { ...prev, queue: newQueue } : null);
@@ -412,7 +412,7 @@ export default function Pulse() {
           member_count: activeSession.member_count,
           position: pos,
           is_playing: true,
-        } as any);
+        });
       }
     }, 5000);
 
@@ -440,12 +440,12 @@ export default function Pulse() {
           const newQueue = queue.slice(1);
 
           pulseTable().update({
-            current_song_data: nextSong as any,
+            current_song_data: nextSong,
             current_song_id: nextSong.id,
             is_playing: true,
             current_position: 0,
             position_updated_at: new Date().toISOString(),
-            queue: newQueue as any,
+            queue: newQueue,
           }).eq("id", session.id);
 
           sendBroadcast({ type: 'skip', song: nextSong, actioner: displayName, actionerId: user?.id || '' });
