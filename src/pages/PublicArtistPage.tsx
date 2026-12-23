@@ -65,11 +65,11 @@ export default function PublicArtistPage() {
           .select("album_id, song_id")
           .in("album_id", albumIds);
 
-        const songIdsInAlbums = new Set((albumSongsData || []).map((as: any) => as.song_id));
+        const songIdsInAlbums = new Set((albumSongsData || []).map((as) => as.song_id));
         setAlbumSongIds(songIdsInAlbums);
 
         const countMap: Record<string, number> = {};
-        (albumSongsData || []).forEach((as: any) => {
+        (albumSongsData || []).forEach((as) => {
           countMap[as.album_id] = (countMap[as.album_id] || 0) + 1;
         });
 
