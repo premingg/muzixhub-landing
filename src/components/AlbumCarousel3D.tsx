@@ -22,7 +22,9 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
 
   const getVisibleAlbums = useCallback(() => {
     const items: { album: Album; offset: number }[] = [];
-    for (let offset = -2; offset <= 2; offset++) {
+    const before = Math.min(2, Math.floor((totalAlbums - 1) / 2));
+    const after = Math.min(2, totalAlbums - before - 1);
+    for (let offset = -before; offset <= after; offset++) {
       const idx = ((currentIndex + offset) % totalAlbums + totalAlbums) % totalAlbums;
       if (idx < totalAlbums) {
         items.push({ album: albums[idx], offset });
@@ -39,7 +41,7 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
   const visibleAlbums = getVisibleAlbums();
 
   return (
-    <div className="relative flex flex-col items-center py-6">
+    <div className="relative flex flex-col items-center py-6 overflow-hidden rounded-3xl border border-border bg-card">
       {/* Clothesline / wire */}
       <div className="absolute top-6 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-muted-foreground/40 to-transparent z-0" />
 
@@ -157,7 +159,7 @@ export function AlbumCarousel3D({ albums }: AlbumCarousel3DProps) {
 
       {/* Dots indicator */}
       {totalAlbums > 3 && (
-        <div className="flex gap-1.5 mt-2">
+        <div className="flex flex-wrap justify-center gap-1.5 mt-2 max-w-full px-5">
           {albums.map((_, i) => (
             <button
               key={i}
