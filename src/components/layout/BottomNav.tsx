@@ -1,7 +1,9 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { Home, Compass, Library, Zap, User } from "lucide-react";
+import { Home, Compass, Library, Zap, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlayerStore } from "@/store/playerStore";
+
+import { useAuthStore } from "@/store/authStore";
 
 const tabs = [
   { to: "/home", label: "Home", icon: Home },
@@ -13,6 +15,10 @@ const tabs = [
 
 export function BottomNav() {
   const location = useLocation();
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  const destinations = isAdmin
+    ? [...tabs, { to: "/admin/dashboard", label: "Admin", icon: Shield }]
+    : tabs;
   const { showFullPlayer, toggleFullPlayer } = usePlayerStore();
 
   if (showFullPlayer) return null;
@@ -23,11 +29,12 @@ export function BottomNav() {
 
   return (
     <nav
+      aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-xl border-t border-border/50"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="flex items-center justify-around h-14">
-        {tabs.map((tab) => {
+        {destinations.map((tab) => {
           const isActive = location.pathname === tab.to || location.pathname.startsWith(tab.to + "/");
           return (
             <NavLink
