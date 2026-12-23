@@ -111,7 +111,7 @@ export function Navbar() {
     setShowDropdown(false);
     setSearchQuery("");
     if (result.type === "artist") navigate(`/artist/${encodeURIComponent(result.title)}`);
-    else if (result.type === "album") navigate(`/album/${encodeURIComponent(result.title)}`);
+    else if (result.type === "album") navigate(`/album/${encodeURIComponent(result.id)}`);
     else if (result.type === "song") {
       navigate(`/search?q=${encodeURIComponent(result.title)}`);
     }
