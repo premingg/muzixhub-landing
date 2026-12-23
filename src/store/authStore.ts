@@ -25,14 +25,18 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   profile: null,
   isAuthenticated: false,
   isAdmin: false,
   isLoading: true,
 
-  setUser: (user) => set({ user, isAuthenticated: !!user }),
+  setUser: (user) => set((state) => ({
+    user,
+    isAuthenticated: !!user,
+    ...(state.user?.id !== user?.id && { profile: null, isAdmin: false }),
+  })),
   setProfile: (profile) => set({ profile }),
   setLoading: (isLoading) => set({ isLoading }),
 
@@ -42,7 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       .select('*')
       .eq('user_id', userId)
       .single();
-    if (data) set({ profile: data as Profile });
+    if (data && get().user?.id === userId) set({ profile: data as Profile });
   },
 
   checkAdmin: async (userId: string) => {
@@ -50,7 +54,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       _user_id: userId,
       _role: 'admin',
     });
-    set({ isAdmin: !!data });
+    if (get().user?.id === userId) set({ isAdmin: data === true });
   },
 
   logout: async () => {
