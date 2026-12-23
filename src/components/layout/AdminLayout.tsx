@@ -39,8 +39,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const { currentSong } = usePlayerStore();
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <aside className="hidden md:flex w-[240px] flex-col bg-sidebar border-r border-sidebar-border h-full">
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh overflow-hidden pt-[env(safe-area-inset-top)]">
+      <aside className="hidden md:flex w-52 lg:w-[240px] shrink-0 flex-col bg-sidebar border-r border-sidebar-border h-full">
         <div className="p-6">
           <h1 className="text-xl font-display font-bold tracking-tight">
             <span className="text-primary">MuzixHub</span>
@@ -58,7 +58,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-border glass sticky top-0 z-30 flex items-center px-4 md:px-6">
+        <header className="shrink-0 h-16 border-b border-border bg-sidebar z-30 flex items-center px-4 md:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button aria-label="Open admin menu" className="md:hidden grid size-11 place-items-center rounded-xl bg-secondary mr-3">
@@ -78,7 +78,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <ChevronLeft className="size-4" /> App
           </NavLink>
         </header>
-        <main className={cn("flex-1 overflow-y-auto scrollbar-hide", currentSong ? "pb-[88px]" : "")}>
+        <main className={cn("admin-content flex-1 overflow-y-auto", currentSong ? "pb-[calc(6rem+env(safe-area-inset-bottom))]" : "pb-[env(safe-area-inset-bottom)]")}>
           {children}
         </main>
         {currentSong && <MiniPlayer />}
