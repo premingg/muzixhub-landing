@@ -106,15 +106,15 @@ export default function AdminDashboard() {
         ) : (
           <div className="space-y-3">
             {topSongs.map((song, i) => (
-              <div key={song.title} className="flex items-center justify-between py-2 border-b border-border last:border-0">
-                <div className="flex items-center gap-3">
+              <div key={i} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                <div className="min-w-0 flex items-center gap-3 mr-2">
                   <span className="text-sm text-muted-foreground w-6">{i + 1}</span>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{song.title}</p>
-                    <p className="text-xs text-muted-foreground">{song.artist}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">{song.title}</p>
+                    <p className="truncate text-xs text-muted-foreground">{song.artist}</p>
                   </div>
                 </div>
-                <span className="text-sm text-muted-foreground">{song.plays.toLocaleString()} plays</span>
+                <span className="shrink-0 text-xs tabular-nums text-primary">{song.plays.toLocaleString()} plays</span>
               </div>
             ))}
           </div>
