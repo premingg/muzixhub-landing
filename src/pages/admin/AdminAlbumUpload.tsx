@@ -250,25 +250,25 @@ export default function AdminAlbumUpload() {
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-muted-foreground w-6 text-center">{i + 1}</span>
                   {track.editing ? (
-                    <input autoFocus type="text" value={track.title} onChange={(e) => updateTrack(i, { title: e.target.value })} onBlur={() => updateTrack(i, { editing: false })} onKeyDown={(e) => e.key === "Enter" && updateTrack(i, { editing: false })} className="flex-1 bg-secondary rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                    <input autoFocus type="text" value={track.title} onChange={(e) => updateTrack(i, { title: e.target.value })} onBlur={() => updateTrack(i, { editing: false })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); updateTrack(i, { editing: false }); } }} className="min-w-0 flex-1 bg-secondary rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
                   ) : (
                     <span className="flex-1 text-sm text-foreground truncate">{track.title}</span>
                   )}
-                  <button type="button" onClick={() => updateTrack(i, { editing: !track.editing })} className="text-muted-foreground hover:text-foreground">
+                  <button type="button" aria-label={"Edit " + track.title} onClick={() => updateTrack(i, { editing: !track.editing })} className="text-muted-foreground hover:text-foreground">
                     {track.editing ? <Check className="h-4 w-4" /> : <Edit2 className="h-3.5 w-3.5" />}
                   </button>
-                  <button type="button" onClick={() => removeTrack(i)} className="text-muted-foreground hover:text-destructive">
+                  <button type="button" aria-label={"Remove " + track.title} onClick={() => removeTrack(i)} className="text-muted-foreground hover:text-destructive">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex gap-2 ml-9">
+                <div className="flex flex-wrap gap-2 sm:ml-9">
                   <Select value={track.genre} onValueChange={(v) => updateTrack(i, { genre: v })}>
                     <SelectTrigger className="h-8 text-xs bg-secondary border-none w-32"><SelectValue placeholder="Genre" /></SelectTrigger>
                     <SelectContent>{GENRES.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
                   </Select>
                   <div className="flex flex-wrap gap-1">
                     {moods.slice(0, 6).map((mood) => (
-                      <button key={mood.id} type="button" onClick={() => toggleTrackMood(i, mood.id)} className={`text-xs px-2 py-0.5 rounded-full transition-colors ${track.selectedMoods.includes(mood.id) ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground hover:bg-secondary/80"}`}>
+                      <button aria-label={mood.name} aria-pressed={track.selectedMoods.includes(mood.id)} key={mood.id} type="button" onClick={() => toggleTrackMood(i, mood.id)} className={`text-sm min-w-10 min-h-10 rounded-full transition-colors ${track.selectedMoods.includes(mood.id) ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground hover:bg-secondary/80"}`}>
                         {mood.emoji}
                       </button>
                     ))}
