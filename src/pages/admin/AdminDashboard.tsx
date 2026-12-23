@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Music, Users, PlayCircle, Disc3, Mic2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Upload, Music, Users, PlayCircle, Disc3, Mic2 } from "lucide-react";
 
 interface Stats {
   totalSongs: number;
@@ -75,7 +76,12 @@ export default function AdminDashboard() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <h1 className="text-2xl font-display font-bold text-foreground">Dashboard</h1>
+      <div className="flex flex-wrap gap-4 items-center justify-between">
+        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <Link to="/admin/upload" className="inline-flex gap-2 items-center rounded-full px-4 min-h-11 bg-primary text-primary-foreground text-sm font-bold">
+          <Upload className="size-4" /> Upload song
+        </Link>
+      </div>
 
       {/* Stats cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
