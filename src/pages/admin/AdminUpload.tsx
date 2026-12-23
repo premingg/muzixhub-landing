@@ -172,7 +172,10 @@ export default function AdminUpload() {
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Artist *</label>
-            <div className="relative">
+            <div className="relative"
+              onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setArtistDropdownOpen(false); }}
+              onKeyDown={(event) => { if (event.key === "Escape") setArtistDropdownOpen(false); }}
+            >
               <input type="text" required value={form.artist} onChange={(e) => { updateForm("artist", e.target.value); setArtistSearch(e.target.value); setArtistDropdownOpen(true); }} onFocus={() => setArtistDropdownOpen(true)} className="w-full bg-secondary rounded-lg px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50" placeholder="Search or select artist" />
               {artistDropdownOpen && (
                 <div className="absolute z-20 mt-1 w-full bg-card border border-border rounded-lg shadow-lg py-1 max-h-48 overflow-y-auto">
