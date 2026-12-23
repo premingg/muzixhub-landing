@@ -614,8 +614,8 @@ export default function Playlists() {
         >
           <div className="relative aspect-square rounded-lg bg-gradient-to-br from-[#f0d2ff] via-[#c7afff] to-[#9255ff] overflow-hidden mb-3 flex items-center justify-center">
             <Heart className="h-10 w-10 text-primary-foreground fill-primary-foreground" />
-            <motion.button
-              className="absolute bottom-2 right-2 h-10 w-10 rounded-full gradient-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity glow-shadow"
+            <motion.button aria-label="Open liked songs"
+              className="absolute bottom-2 right-2 h-10 w-10 rounded-full gradient-primary flex items-center justify-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 transition-opacity glow-shadow"
             >
               <Play className="h-4 w-4 text-primary-foreground ml-0.5" />
             </motion.button>
@@ -650,12 +650,12 @@ export default function Playlists() {
                       <Pin className="h-3 w-3 text-primary-foreground" />
                     </div>
                   )}
-                  <motion.button
+                  <motion.button aria-label={"Open " + p.name}
                     onClick={(e) => {
                       e.stopPropagation();
                       loadPlaylistSongs(p);
                     }}
-                    className="absolute bottom-2 right-2 h-10 w-10 rounded-full gradient-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity glow-shadow"
+                    className="absolute bottom-2 right-2 h-10 w-10 rounded-full gradient-primary flex items-center justify-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 transition-opacity glow-shadow"
                   >
                     <Play className="h-4 w-4 text-primary-foreground ml-0.5" />
                   </motion.button>
@@ -665,7 +665,7 @@ export default function Playlists() {
                 <p className="text-xs text-muted-foreground mt-0.5">{p.song_count ?? 0} songs</p>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                    <button className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-all p-1 rounded-full hover:bg-secondary">
+                    <button aria-label={"Options for " + p.name} className="absolute top-3 right-3 grid size-10 place-items-center bg-black/75 text-white transition-colors rounded-full hover:bg-black">
                       <MoreVertical className="h-4 w-4" />
                     </button>
                   </DropdownMenuTrigger>
