@@ -679,11 +679,17 @@ export default function Pulse() {
   // ===== LOBBY VIEW =====
   return (
     <div className="p-4 md:p-6 space-y-8">
-      <div className="text-center space-y-2 pt-8">
-        <Zap className="h-12 w-12 text-primary mx-auto" />
-        <h1 className="text-3xl font-display font-bold text-foreground">Pulse</h1>
+      <div className="relative isolate overflow-hidden rounded-3xl bg-card border border-border text-center space-y-3 py-12 px-5">
+        <div aria-hidden className="relative mx-auto mb-6 grid size-24 place-items-center rounded-full bg-primary">
+          {[1, 2, 3, 4].map((ring) => (
+            <span key={ring} className="absolute rounded-full border border-accent/20 motion-safe:animate-pulse"
+              style={{ inset: -ring * 22, animationDelay: ring * 220 + "ms", zIndex: -1 }} />
+          ))}
+          <Zap className="size-12 -rotate-12 fill-black text-black" />
+        </div>
+        <h1 className="text-5xl font-bold">Pulse</h1>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Listen together in real-time. Create a session or join one with a code.
+          Listen together in real time. Start a session or join with a code.
         </p>
       </div>
 
