@@ -17,18 +17,7 @@ const genres = [
   "K-Pop", "Lo-fi", "Phonk", "Other",
 ];
 
-const genreColors = [
-  "from-rose-500/50 to-pink-600/50", "from-violet-500/50 to-purple-600/50",
-  "from-blue-500/50 to-indigo-600/50", "from-cyan-500/50 to-teal-600/50",
-  "from-red-500/50 to-orange-600/50", "from-amber-500/50 to-yellow-600/50",
-  "from-emerald-500/50 to-green-600/50", "from-sky-500/50 to-blue-600/50",
-  "from-orange-500/50 to-red-600/50", "from-lime-500/50 to-emerald-600/50",
-  "from-slate-500/50 to-zinc-600/50", "from-teal-500/50 to-cyan-600/50",
-  "from-fuchsia-500/50 to-pink-600/50", "from-green-500/50 to-lime-600/50",
-  "from-indigo-500/50 to-blue-600/50", "from-yellow-500/50 to-orange-600/50",
-  "from-pink-500/50 to-rose-600/50", "from-purple-400/50 to-indigo-500/50",
-  "from-red-600/50 to-rose-700/50", "from-zinc-500/50 to-slate-600/50",
-];
+const genreColors = ["#c9b8ff", "#ff946d", "#d4fe55", "#ffa3c9", "#94dfff"];
 
 interface Album { id: string; name: string; cover_image_url: string | null; songCount: number; }
 
@@ -257,17 +246,20 @@ export default function Explore() {
             <Music className="h-5 w-5 text-primary" />
             <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">Browse Genres</h2>
           </motion.div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-3" style={{ perspective: "800px" }}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-3" style={{ perspective: "800px" }}>
             {genres.map((g, i) => (
-              <motion.div
+              <motion.button
                 key={g}
+                aria-pressed={selectedGenre === g}
+                style={{ backgroundColor: genreColors[i % genreColors.length] }}
                 variants={flipIn}
                 onClick={() => setSelectedGenre(selectedGenre === g ? null : g)}
                 whileTap={{ scale: 0.95 }}
-                className={`bg-gradient-to-br ${genreColors[i % genreColors.length]} rounded-xl px-3 py-3 md:p-4 cursor-pointer transition-shadow border border-border/30 min-h-[48px] flex items-center ${selectedGenre === g ? "ring-2 ring-primary shadow-lg" : ""} md:hover:scale-105 active:scale-95`}
+                className="group flex items-center justify-between gap-2 px-4 h-16 rounded-xl text-black aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-4 aria-pressed:ring-offset-background"
               >
-                <span className="text-xs md:text-sm font-display font-bold text-foreground">{g}</span>
-              </motion.div>
+                <span className="truncate font-display font-bold">{g}</span>
+                <Disc3 aria-hidden className="shrink-0 size-6 transition-transform duration-500 group-hover:rotate-180" />
+              </motion.button>
             ))}
           </div>
           {selectedGenre && (
