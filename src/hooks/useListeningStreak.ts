@@ -30,7 +30,7 @@ export function useListeningStreak() {
       .maybeSingle();
 
     if (data) {
-      const row = data as any;
+      const row = data;
       const lastDate = row.last_listen_date;
       const now = new Date();
       const todayStr = getLocalDateStr(now);
@@ -44,7 +44,7 @@ export function useListeningStreak() {
       if (!isActive && row.current_streak > 0) {
         await supabase
           .from("listening_streaks")
-          .update({ current_streak: 0, updated_at: new Date().toISOString() } as any)
+          .update({ current_streak: 0, updated_at: new Date().toISOString() })
           .eq("user_id", user.id);
       }
 
@@ -83,11 +83,11 @@ export async function updateListeningStreak() {
       current_streak: 1,
       longest_streak: 1,
       last_listen_date: today,
-    } as any);
+    });
     return;
   }
 
-  const row = existing as any;
+  const row = existing;
   const lastDate = row.last_listen_date;
 
   if (lastDate === today) return; // Already counted today
@@ -112,6 +112,6 @@ export async function updateListeningStreak() {
       longest_streak: newLongest,
       last_listen_date: today,
       updated_at: new Date().toISOString(),
-    } as any)
+    })
     .eq("user_id", user.id);
 }
