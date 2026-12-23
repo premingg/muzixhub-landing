@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,8 +133,8 @@ export default function AdminAlbums() {
       setCoverFile(null);
       setCoverPreview(null);
       fetchAlbums();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setCreating(false);
     }
@@ -202,8 +203,8 @@ export default function AdminAlbums() {
       setEditingAlbum(false);
       toast.success("Album updated!");
       fetchAlbums();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setSavingEdit(false);
     }
