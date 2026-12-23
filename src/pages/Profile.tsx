@@ -2,8 +2,8 @@ import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
-import { useNavigate } from "react-router-dom";
-import { LogOut, Heart, Clock, BarChart3, Disc3, Play, Flame, Trophy, Activity, Camera, User, Crown } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { LogOut, Heart, Clock, BarChart3, Disc3, Play, Flame, Trophy, Activity, Camera, User, Crown, Shield } from "lucide-react";
 import { useLikedSongs } from "@/hooks/useLikedSongs";
 import { PageTransition } from "@/components/PageTransition";
 import { usePlayerStore, type Song } from "@/store/playerStore";
@@ -74,7 +74,7 @@ function ArtistsSkeleton() {
 }
 
 export default function Profile() {
-  const { profile, user, logout, fetchProfile } = useAuthStore();
+  const { profile, user, isAdmin, logout, fetchProfile } = useAuthStore();
   const navigate = useNavigate();
   const [totalMinutes, setTotalMinutes] = useState(0);
   const [topGenre, setTopGenre] = useState("—");
@@ -228,6 +228,11 @@ export default function Profile() {
           <div className="text-center sm:text-left">
             <h1 className="text-3xl font-display font-bold text-foreground">{profile?.username || "User"}</h1>
             <p className="text-muted-foreground mt-1">{profile?.email}</p>
+            {isAdmin && (
+              <Link to="/admin/dashboard" className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 min-h-11 text-primary text-sm font-bold mt-3 hover:bg-primary/20">
+                <Shield className="h-4 w-4" /> Admin panel
+              </Link>
+            )}
             <motion.button onClick={handleLogout} className="mt-3 flex items-center gap-2 text-sm text-destructive hover:opacity-80 transition-opacity mx-auto sm:mx-0" whileHover={{ x: 4 }} whileTap={{ scale: 0.95 }}>
               <LogOut className="h-4 w-4" /> Sign out
             </motion.button>
