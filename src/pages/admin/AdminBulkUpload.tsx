@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useState, useRef } from "react";
 import jsmediatags from "jsmediatags";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,7 @@ interface Row {
 function readTags(file: File): Promise<{ title?: string; artist?: string; album?: string }> {
   return new Promise((resolve) => {
     jsmediatags.read(file, {
-      onSuccess: (tag: any) => {
+      onSuccess: (tag: { tags?: { title?: string; artist?: string; album?: string } }) => {
         const t = tag.tags || {};
         resolve({ title: t.title, artist: t.artist, album: t.album });
       },
@@ -138,7 +139,7 @@ export default function AdminBulkUpload() {
 
     const { data: created, error } = await supabase
       .from("albums")
-      .insert({ name: cleanName, artist: cleanArtist, created_by: user?.id ?? null } as any)
+      .insert({ name: cleanName, artist: cleanArtist, created_by: user?.id ?? null })
       .select("id")
       .single();
     if (error || !created) throw new Error(`Failed to create album "${cleanName}": ${error?.message || ""}`);
@@ -182,7 +183,7 @@ export default function AdminBulkUpload() {
             telegram_file_id: fileId,
             duration: r.duration || null,
             uploaded_by: user.id,
-          } as any);
+          });
         if (dbErr) throw dbErr;
 
         // Auto-create / link album
@@ -190,7 +191,7 @@ export default function AdminBulkUpload() {
           try {
             const albumId = await ensureAlbum(albumCache, r.album, r.artist);
             if (albumId) {
-              await supabase.from("album_songs").insert({ album_id: albumId, song_id: songId } as any);
+              await supabase.from("album_songs").insert({ album_id: albumId, song_id: songId });
             }
           } catch (albumErr) {
             console.warn("Album link failed:", albumErr);
@@ -198,8 +199,8 @@ export default function AdminBulkUpload() {
         }
 
         updateRow(r.id, { status: "success" });
-      } catch (err: any) {
-        updateRow(r.id, { status: "error", error: err?.message || "Upload failed" });
+      } catch (err) {
+        updateRow(r.id, { status: "error", error: errorMessage(err, "Upload failed") });
       }
     }
 
