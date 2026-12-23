@@ -20,7 +20,7 @@ function StreakBadge() {
   const { currentStreak, loading } = useListeningStreak();
   if (loading) return null;
   return (
-    <div className="flex items-center gap-1.5 bg-secondary/80 rounded-full px-3 py-1.5 text-sm font-medium text-foreground">
+    <div className="flex items-center gap-1.5 bg-card border border-border rounded-full px-2 md:px-3 py-1.5 text-sm font-medium text-foreground">
       <Flame className="h-4 w-4 text-orange-500" />
       <span>{currentStreak}d</span>
     </div>
@@ -135,7 +135,7 @@ export function Navbar() {
   const renderDropdown = () => {
     if (!showDropdown) return null;
     return (
-      <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg overflow-hidden z-50 max-h-[60vh] overflow-y-auto">
+      <div className="absolute top-full left-0 right-0 mt-2 max-md:fixed max-md:top-[calc(3.5rem+env(safe-area-inset-top))] max-md:inset-x-3 bg-card border border-border rounded-2xl shadow-2xl overflow-hidden z-50 max-h-[60vh] overflow-y-auto">
         {searchLoading ? (
           <SearchDropdownSkeleton />
         ) : results.length > 0 ? (
@@ -185,8 +185,8 @@ export function Navbar() {
       className="shrink-0 h-16 md:h-[76px] bg-background z-30 flex gap-2 items-center justify-between px-3 md:px-6 lg:px-8"
     >
       <div className="flex items-center gap-2 md:hidden flex-1 min-w-0">
-        <BrandLogo className="text-lg flex-shrink-0" />
-        <form onSubmit={handleSubmit} className="flex-1 min-w-0 ml-2 relative">
+        <Link to="/home" aria-label="MuzixHub home" className="shrink-0"><img src="/mark.svg" alt="" className="size-9" /></Link>
+        <form onSubmit={handleSubmit} className="flex-1 min-w-0 relative">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <input
@@ -198,7 +198,7 @@ export function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => { if (results.length > 0) setShowDropdown(true); }}
               placeholder="Search..."
-              className="w-full bg-secondary rounded-full pl-8 pr-8 py-1.5 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
+              className="w-full bg-secondary rounded-full pl-8 pr-8 h-11 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
             />
             {searchQuery && (
               <button type="button" aria-label="Clear search" onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2">
@@ -223,7 +223,7 @@ export function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => { if (results.length > 0) setShowDropdown(true); }}
               placeholder="Search songs, artists, albums..."
-              className="bg-secondary border-none rounded-full pl-10 pr-10 py-2 text-sm w-[280px] lg:w-[360px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
+              className="bg-secondary border-none rounded-full pl-10 pr-10 h-11 text-sm w-[300px] lg:w-[420px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground"
             />
             {searchQuery && (
               <button type="button" aria-label="Clear search" onClick={clearSearch} className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -238,7 +238,7 @@ export function Navbar() {
       <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
         {isAuthenticated && <StreakBadge />}
         {isAuthenticated ? (
-          <Link to="/profile" className="flex items-center gap-2">
+          <Link aria-label="Profile" to="/profile" className="flex items-center gap-2">
             {profile?.profile_image ? (
               <img src={profile.profile_image} alt="" className="h-8 w-8 rounded-full object-cover" />
             ) : (
