@@ -1,3 +1,4 @@
+import { Sleeve } from "@/components/Sleeve";
 import { CoverImg } from "@/components/CoverImg";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -279,7 +280,7 @@ export default function Playlists() {
 
         <div className="flex items-center gap-4">
           <div className="h-24 w-24 rounded-xl bg-gradient-to-br from-primary/60 to-accent/60 flex items-center justify-center flex-shrink-0">
-            <Heart className="h-10 w-10 text-primary-foreground fill-primary-foreground" />
+            <Heart className="size-1/2 -rotate-12 text-black fill-black transition-transform group-hover:rotate-0" />
           </div>
           <div className="min-w-0">
             <h2 className="text-2xl font-display font-bold text-foreground">Liked Songs</h2>
@@ -558,7 +559,7 @@ export default function Playlists() {
   return (
     <div className="p-4 md:p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-display font-bold text-foreground">Library</h2>
+        <h1 className="text-3xl md:text-5xl font-bold">Library<span className="text-primary">.</span></h1>
         <button
           onClick={() => setShowCreate(true)}
           className="gradient-primary text-primary-foreground text-sm font-medium px-4 py-2 rounded-full hover:opacity-90 transition-opacity flex items-center gap-2"
@@ -608,10 +609,10 @@ export default function Playlists() {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         <motion.div
           whileHover={{ scale: 1.02 }}
-          className="group relative bg-gradient-to-br from-primary/20 to-accent/20 hover:from-primary/30 hover:to-accent/30 rounded-xl p-3 transition-colors cursor-pointer bounce-card"
+          className="group relative bg-gradient-to-br from-accent/20 to-card hover:from-accent/30 rounded-xl p-3 transition-colors cursor-pointer bounce-card"
           onClick={loadLikedSongs}
         >
-          <div className="relative aspect-square rounded-lg bg-gradient-to-br from-primary/40 to-accent/40 overflow-hidden mb-3 flex items-center justify-center">
+          <div className="relative aspect-square rounded-lg bg-gradient-to-br from-[#f0d2ff] via-[#c7afff] to-[#9255ff] overflow-hidden mb-3 flex items-center justify-center">
             <Heart className="h-10 w-10 text-primary-foreground fill-primary-foreground" />
             <motion.button
               className="absolute bottom-2 right-2 h-10 w-10 rounded-full gradient-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity glow-shadow"
@@ -642,7 +643,7 @@ export default function Playlists() {
                   {p.cover_image_url ? (
                     <CoverImg src={p.cover_image_url} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <Music2 className="h-10 w-10 text-muted-foreground/50" />
+                    <Sleeve seed={p.id} />
                   )}
                   {p.is_pinned && (
                     <div className="absolute top-1.5 left-1.5 bg-primary/80 rounded-full p-1">
