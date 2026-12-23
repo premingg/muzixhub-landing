@@ -59,7 +59,7 @@ export default function MoodPlaylist() {
         .eq("mood_id", moodId);
 
       if (songMoods) {
-        setSongs(songMoods.map((sm: any) => sm.songs).filter(Boolean) as Song[]);
+        setSongs(songMoods.map((sm) => sm.songs).filter(Boolean) as Song[]);
       }
 
       setLoading(false);
