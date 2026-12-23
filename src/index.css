@@ -98,3 +98,20 @@
   }
   .bounce-card:active, .chroma-grid:active { transform: scale(.98); }
 }
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+  button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  * { scrollbar-color: hsl(var(--border)) transparent; scrollbar-width: thin; }
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"]), textarea, select { font-size: 16px; }
+  .admin-content :is(input:not([type=file]), button:not([role=checkbox])) { min-height: 44px; }
+  .admin-content :is(input, textarea) { max-width: 100%; }
+  .admin-content :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
+}
