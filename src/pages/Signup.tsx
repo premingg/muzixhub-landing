@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, User, Loader2, Camera } from "lucide-react";
 import { toast } from "sonner";
-import { BrandLogo } from "@/components/layout/Navbar";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { useAuthStore } from "@/store/authStore";
 
 export default function Signup() {
@@ -79,16 +79,8 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="text-3xl">
-            <BrandLogo className="text-3xl" />
-          </h1>
-          <p className="mt-2 text-muted-foreground">Create your account and start listening.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-card rounded-2xl p-6 space-y-5 border border-border">
+    <AuthShell title="Join MuzixHub">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="flex justify-center">
             <button
               type="button"
@@ -164,7 +156,6 @@ export default function Signup() {
             <Link to="/login" className="text-primary hover:underline">Sign in</Link>
           </p>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
