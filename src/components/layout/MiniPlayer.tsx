@@ -66,20 +66,20 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
               <div className="h-full w-full gradient-primary opacity-50" />
             )}
           </div>
-          <div className="flex-1 min-w-0">
+          <button className="flex-1 min-w-0 text-left" aria-label="Expand player" onClick={toggleFullPlayer}>
             <p className="text-sm font-medium text-foreground truncate">{currentSong.title}</p>
             <p className="text-xs text-muted-foreground truncate">{formatArtistDisplay(currentSong.artist, (currentSong as any).featuring_artists)}</p>
-          </div>
+          </button>
           <div className="flex items-center gap-0.5">
-            <button onClick={(e) => { e.stopPropagation(); prevSong(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground active:text-foreground">
+            <button aria-label="Previous song" onClick={(e) => { e.stopPropagation(); prevSong(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground active:text-foreground">
               <SkipBack className="h-4 w-4" fill="currentColor" strokeWidth={0} />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
+            <button aria-label={isPlaying ? "Pause" : "Play"} onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center">
               <div className="h-9 w-9 rounded-full gradient-primary flex items-center justify-center">
                 {isPlaying ? <Pause className="h-4 w-4 text-primary-foreground" fill="currentColor" /> : <Play className="h-4 w-4 text-primary-foreground ml-0.5" fill="currentColor" />}
               </div>
             </button>
-            <button onClick={(e) => { e.stopPropagation(); nextSong(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground active:text-foreground">
+            <button aria-label="Next song" onClick={(e) => { e.stopPropagation(); nextSong(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground active:text-foreground">
               <SkipForward className="h-4 w-4" fill="currentColor" strokeWidth={0} />
             </button>
             <button onClick={(e) => { e.stopPropagation(); closePlayer(); }} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground active:text-foreground" aria-label="Close mini player">
@@ -175,7 +175,7 @@ export function MiniPlayer({ aboveTabs = true }: { aboveTabs?: boolean } = {}) {
           <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={toggleFullPlayer} className="text-muted-foreground hover:text-primary transition-colors">
             <ChevronUp className="h-4 w-4" strokeWidth={1.5} />
           </motion.button>
-          <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} onClick={() => setVolume(volume === 0 ? 0.7 : 0)} className="text-muted-foreground hover:text-foreground transition-colors">
+          <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.88 }} aria-label={volume ? "Mute" : "Unmute"} onClick={() => setVolume(volume === 0 ? 0.7 : 0)} className="text-muted-foreground hover:text-foreground transition-colors">
             <VolumeIcon className="h-4 w-4" strokeWidth={1.5} />
           </motion.button>
           <div
