@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/errorMessage";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ const GENRES = ["Pop", "Hip Hop", "R&B", "Electronic", "Rock", "Jazz", "Classica
 type Song = Tables<"songs">;
 
 function SongCoverCell({ song }: { song: Song }) {
-  const coverUrl = useSongCover(song as any);
+  const coverUrl = useSongCover(song);
   return (
     <div className="h-10 w-10 rounded-lg bg-secondary overflow-hidden flex-shrink-0">
       {coverUrl ? (
@@ -101,7 +102,7 @@ export default function AdminSongs() {
     setSaving(true);
 
     try {
-      const updateData: Record<string, any> = {
+      const updateData: Partial<Song> = {
         title: editForm.title,
         artist: editForm.artist,
         album: editForm.album || null,
@@ -129,8 +130,8 @@ export default function AdminSongs() {
       toast.success("Song updated");
       setEditSong(null);
       fetchSongs();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -142,7 +143,7 @@ export default function AdminSongs() {
       setPlayingId(null);
     } else {
       if (audioRef.current) audioRef.current.pause();
-      const src = await getAudioBlobUrl(song as any);
+      const src = await getAudioBlobUrl(song);
       if (!src) return;
       const audio = new Audio(src);
       audio.play();
