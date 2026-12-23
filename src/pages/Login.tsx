@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Loader2, Shield, User } from "lucide-react";
 import { toast } from "sonner";
@@ -51,15 +51,15 @@ export default function Login() {
     <AuthShell title="Welcome back">
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-sm font-medium text-foreground mb-2 block">I am a</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div role="group" aria-label="Account type" className="grid grid-cols-2 gap-1 p-1 bg-card border border-border rounded-full">
               <button
                 type="button"
+                aria-pressed={role === "user"}
                 onClick={() => setRole("user")}
-                className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium transition-all border min-h-[48px] ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-full text-sm font-bold transition-colors min-h-11 ${
                   role === "user"
-                    ? "gradient-primary text-primary-foreground border-transparent glow-shadow"
-                    : "bg-secondary text-muted-foreground border-border active:border-primary/30"
+                    ? "bg-secondary text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <User className="h-4 w-4" />
@@ -67,11 +67,12 @@ export default function Login() {
               </button>
               <button
                 type="button"
+                aria-pressed={role === "admin"}
                 onClick={() => setRole("admin")}
-                className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-medium transition-all border min-h-[48px] ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-full text-sm font-bold transition-colors min-h-11 ${
                   role === "admin"
-                    ? "gradient-primary text-primary-foreground border-transparent glow-shadow"
-                    : "bg-secondary text-muted-foreground border-border active:border-primary/30"
+                    ? "bg-secondary text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Shield className="h-4 w-4" />
@@ -123,7 +124,8 @@ export default function Login() {
             className="w-full gradient-primary text-primary-foreground font-medium py-3 rounded-xl active:opacity-80 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2 min-h-[48px]"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {loading ? "Signing in..." : `Sign in as ${role === "admin" ? "Admin" : "User"}`}
+            {loading ? "Signing in..." : role === "admin" ? "Sign in as admin" : "Sign in"}
+            {!loading && <ArrowRight className="size-5" />}
           </button>
 
           <p className="text-center text-sm text-muted-foreground">
