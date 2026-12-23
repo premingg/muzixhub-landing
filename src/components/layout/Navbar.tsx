@@ -54,7 +54,7 @@ export function Navbar() {
   const [searchLoading, setSearchLoading] = useState(false);
   const navigate = useNavigate();
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
 
@@ -177,11 +177,10 @@ export function Navbar() {
   };
 
   return (
-    <header
-      className="h-14 md:h-16 border-b border-border glass sticky top-0 z-30 flex items-center justify-between px-4 md:px-6"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
+    <header ref={dropdownRef}
+      className="shrink-0 h-16 md:h-[76px] bg-background z-30 flex gap-2 items-center justify-between px-3 md:px-6 lg:px-8"
     >
-      <div className="flex items-center gap-2 md:hidden flex-1 min-w-0" ref={dropdownRef}>
+      <div className="flex items-center gap-2 md:hidden flex-1 min-w-0">
         <BrandLogo className="text-lg flex-shrink-0" />
         <form onSubmit={handleSubmit} className="flex-1 min-w-0 ml-2 relative">
           <div className="relative">
@@ -205,7 +204,7 @@ export function Navbar() {
         </form>
       </div>
 
-      <div className="hidden md:block relative" ref={dropdownRef}>
+      <div className="hidden md:block relative">
         <form onSubmit={handleSubmit}>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
