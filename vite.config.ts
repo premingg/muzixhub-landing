@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { createRequire } from "node:module";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
@@ -49,17 +50,7 @@ export default defineConfig(() => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      // Force Vite/Rollup to resolve the jsmediatags package to the
-      // bundled browser build which avoids package export/main issues.
-      // The code imports the package using the full subpath
-      // "jsmediatags/dist/jsmediatags.min.js" so map that exact specifier
-      // to the real file location to avoid double-appending "dist/...".
-      "jsmediatags/dist/jsmediatags.min.js": path.resolve(
-        __dirname,
-        "node_modules/jsmediatags/dist/jsmediatags.min.js"
-      ),
-      // keep a fallback alias for plain imports
-      "jsmediatags": path.resolve(__dirname, "node_modules/jsmediatags/dist/jsmediatags.min.js"),
+      jsmediatags: createRequire(import.meta.url).resolve("jsmediatags/dist/jsmediatags.min.js"),
     },
   },
 }));
