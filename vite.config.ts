@@ -16,6 +16,7 @@ export default defineConfig(() => ({
   plugins: [
     react(),
     VitePWA({
+      includeAssets: ["mark.svg", "afterhours.jpg"],
       registerType: "autoUpdate",
       devOptions: {
         enabled: false,
@@ -27,12 +28,13 @@ export default defineConfig(() => ({
         name: "MuzixHub",
         short_name: "MuzixHub",
         description: "Stream Music Your Way",
-        theme_color: "#0f0f14",
-        background_color: "#0f0f14",
+        theme_color: "#0c0c0e",
+        background_color: "#0c0c0e",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
         icons: [
+          { src: "/mark.svg", sizes: "any", type: "image/svg+xml" },
           {
             src: "/MuzixHub Logo.jpeg",
             sizes: "192x192",
