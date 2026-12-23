@@ -1,11 +1,10 @@
 import { HomeFeature } from "@/components/HomeFeature";
 import { CoverImg } from "@/components/CoverImg";
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { PageTransition } from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/store/authStore";
 import { usePlayerStore, type Song } from "@/store/playerStore";
-import { useLikedSongs } from "@/hooks/useLikedSongs";
 import { Play, Clock, X, Filter, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -15,9 +14,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 const CACHE_KEY = "muzixhub_home_cache";
 const CACHE_TTL = 5 * 60 * 1000;
 
-function loadCache() {
+interface Mood { id: string; name: string; emoji: string }
+
+function loadCache(userId: string) {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(CACHE_KEY + userId);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (Date.now() - parsed.ts > CACHE_TTL) return null;
@@ -25,10 +26,10 @@ function loadCache() {
   } catch { return null; }
 }
 
-function saveCache(songs: Song[], moods: any[], recentSongs: Song[]) {
+function saveCache(userId: string, songs: Song[], moods: Mood[], recentSongs: Song[]) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ songs, moods, recentSongs, ts: Date.now() }));
-  } catch {}
+    localStorage.setItem(CACHE_KEY + userId, JSON.stringify({ songs, moods, recentSongs, ts: Date.now() }));
+  } catch { /* Optional cache, e.g. private browsing. */ }
 }
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
@@ -82,10 +83,11 @@ function SongGridSkeleton({ count = 12 }: { count?: number }) {
 
 export default function HomePage() {
   const { user, profile } = useAuthStore();
-  const cached = useMemo(() => loadCache(), []);
+  const userId = user?.id ?? "";
+  const cached = useMemo(() => loadCache(userId), [userId]);
   const [songs, setSongs] = useState<Song[]>(cached?.songs || []);
   const [recentSongs, setRecentSongs] = useState<Song[]>(cached?.recentSongs || []);
-  const [moods, setMoods] = useState<{ id: string; name: string; emoji: string }[]>(cached?.moods || []);
+  const [moods, setMoods] = useState<Mood[]>(cached?.moods || []);
   const [loading, setLoading] = useState(!cached);
   const [selectedArtists, setSelectedArtists] = useState<Set<string>>(new Set());
   const [showArtistFilter, setShowArtistFilter] = useState(false);
@@ -127,24 +129,27 @@ export default function HomePage() {
   const clearArtistFilter = () => { setSelectedArtists(new Set()); setArtistSearch(""); };
 
   useEffect(() => {
+    let cancelled = false;
     async function load() {
       const [songsRes, moodsRes] = await Promise.all([
         supabase.from("songs").select("*").order("created_at", { ascending: false }),
         supabase.from("moods").select("*"),
       ]);
+      if (cancelled) return;
       const newSongs = songsRes.data || [];
-      const newMoods = (moodsRes.data as any[]) || [];
+      const newMoods = moodsRes.data || [];
       setSongs(newSongs);
       setMoods(newMoods);
 
       let newRecent: Song[] = [];
-      if (user) {
+      if (userId) {
         const { data: recentRes } = await supabase
           .from("recently_played")
           .select("song_id, played_at, songs(*)")
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
           .order("played_at", { ascending: false })
           .limit(10);
+        if (cancelled) return;
         if (recentRes) {
           const uniqueSongsArr: Song[] = [];
           const seen = new Set<string>();
@@ -158,11 +163,12 @@ export default function HomePage() {
           setRecentSongs(newRecent);
         }
       }
-      saveCache(newSongs, newMoods, newRecent);
+      saveCache(userId, newSongs, newMoods, newRecent);
       setLoading(false);
     }
     load();
-  }, [user]);
+    return () => { cancelled = true; };
+  }, [userId]);
 
   return (
     <PageTransition>
